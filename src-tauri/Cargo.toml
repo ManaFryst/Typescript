@@ -1,0 +1,27 @@
+[package]
+name = "typeset"
+version = "0.1.0"
+edition = "2021"
+description = "A local Markdown workspace"
+authors = ["Typeset contributors"]
+license = "MIT"
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rfd = "0.15"
+notify = "8"
+walkdir = "2"
+tempfile = "3"
+blake3 = "1"
+pulldown-cmark = "0.13"
+rusqlite = { version = "0.37", features = ["bundled"] }
+zip = { version = "4", default-features = false }
+open = "5"
+base64 = "0.22"
+
+anyhow = "1"
+serde_yaml = "0.9"
+urlencoding = "2"

@@ -1,0 +1,1430 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A local-first workspace for writing and connecting Markdown notes.">
+  <meta name="referrer" content="no-referrer">
+  <title>Typeset · Markdown vault</title>
+  <style>
+:root {
+  color-scheme: light;
+  font-family: Helvetica, system-ui, -apple-system, sans-serif;
+  --paper: #fafafa;
+  --soft: #f0f0f0;
+  --line: #d9d9d9;
+  --ink: #161616;
+  --muted: #616161;
+  --charcoal: #212121;
+  --slate: #303030;
+  --slate-border: #474747;
+  --pink: #ffbcca;
+  --pink-strong: #ff91ac;
+  --code-bg: #ffe0e6;
+  --code-ink: #9c174d;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+body { min-height: 100vh; margin: 0; padding: 24px; color: var(--ink); background: var(--paper) radial-gradient(circle at center, var(--line) 1.2px, transparent 1.65px) center top / 18px 18px; line-height: 1.5; }
+button, textarea, input { font: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--pink-strong); outline-offset: 3px; }
+.sr-only, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:focus { position: fixed; z-index: 20; top: 12px; left: 12px; padding: 8px 16px; border-radius: 9999px; background: var(--pink); color: var(--ink); }
+
+.topbar, .layout { width: min(100%, 1392px); margin-inline: auto; }
+.topbar { display: grid; grid-template-columns: 1fr minmax(210px, 360px) 1fr; align-items: center; gap: 16px; min-height: 56px; padding: 6px 6px 6px 16px; border: 1px solid var(--line); border-radius: 9999px; background: var(--soft); }
+.brand, .top-actions { display: flex; align-items: center; gap: 8px; }
+.brand { gap: 10px; font-size: 1.125rem; font-weight: 600; letter-spacing: -.025em; }
+.mark { display: grid; place-content: center; width: 30px; height: 30px; padding-bottom: 3px; border-radius: 8px; background: var(--charcoal); color: var(--pink); font: 500 1rem/1 var(--mono); }
+.top-actions { justify-content: flex-end; }
+
+.button, .icon-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px; border: 1px solid transparent; border-radius: 9999px; background: transparent; color: inherit; font: .8125rem/1.125rem var(--mono); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; transition: background-color 150ms ease, color 150ms ease; }
+.button:hover, .icon-button:hover { background: #e6e6e6; }
+.button.small { min-height: 32px; padding: 5px 11px; font-size: .75rem; }
+.button.primary { background: var(--pink); color: var(--ink); }
+.button.primary:hover { background: var(--pink-strong); }
+.button.secondary { background: var(--soft); }
+.button.secondary:hover { background: var(--line); }
+.button[aria-pressed="true"] { background: var(--pink); color: var(--ink); }
+.icon-button { width: 34px; min-width: 34px; min-height: 34px; padding: 0; font: 700 1.25rem/1 system-ui, sans-serif; }
+.plus { font-size: 1.125rem; line-height: .9; }
+.search-button { justify-content: start; padding-inline: 13px; background: var(--paper); border-color: var(--line); color: var(--muted); text-transform: none; letter-spacing: 0; }
+.search-button kbd { margin-left: auto; padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--soft); color: var(--ink); font: .75rem/1.25rem var(--mono); }
+
+.icon { position: relative; display: inline-block; flex: none; width: 15px; height: 15px; color: currentColor; }
+.icon::before, .icon::after { position: absolute; display: block; box-sizing: border-box; content: ""; }
+.icon-search::before { top: 1px; left: 1px; width: 10px; height: 10px; border: 1.5px solid; border-radius: 50%; }
+.icon-search::after { top: 9px; left: 9px; width: 5px; height: 1.5px; background: currentColor; transform-origin: left; transform: rotate(42deg); }
+.icon-calendar::before { inset: 2px 1px 1px; border: 1.5px solid; border-radius: 3px; }
+.icon-calendar::after { top: 6px; left: 2px; width: 11px; height: 1px; background: currentColor; }
+.icon-file::before { inset: 1px 2px; border: 1px solid; border-radius: 2px; }
+.icon-file::after { inset: 5px 5px auto; height: 4px; border-block: 1px solid; }
+.icon-folder::before, .icon-folder-plus::before { inset: 4px 0 1px; border: 1px solid; border-radius: 2px; }
+.icon-folder::after { top: 2px; left: 1px; width: 6px; height: 3px; border: 1px solid; border-bottom: 0; border-radius: 2px 2px 0 0; }
+.icon-folder-plus::after { left: 5px; top: -1px; font: .8125rem/1 var(--mono); content: "+"; }
+.icon-columns::before { inset: 1px 0; border: 1px solid; border-radius: 2px; }
+.icon-columns::after { top: 1px; right: 4px; width: 1px; height: 13px; background: currentColor; }
+
+.layout { display: grid; grid-template-columns: 256px minmax(0, 1fr); gap: 12px; height: calc(100dvh - 122px); min-height: 540px; margin-top: 16px; }
+.sidebar, .note, .context { min-width: 0; border-radius: 24px; }
+.sidebar { display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 20px 12px 12px; background: var(--charcoal); color: var(--paper); }
+.vault-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 0 12px; }
+.eyebrow { display: block; margin: 0; color: var(--muted); font: 400 .75rem/1.125rem var(--mono); letter-spacing: .075em; text-transform: uppercase; }
+.sidebar .eyebrow { color: #c2c2c2; }
+.vault-heading h2 { margin: 2px 0 0; font-size: 1.25rem; line-height: 1.25; font-weight: 500; letter-spacing: -.02em; }
+.sidebar .button:hover, .sidebar .icon-button:hover { background: var(--slate-border); }
+.sidebar .button[aria-pressed="true"] { background: var(--slate-border); color: var(--paper); }
+.file-actions { display: flex; align-items: center; gap: 4px; padding-inline: 6px 8px; }
+.file-actions .icon-button { margin-left: auto; }
+.files { flex: 1; min-height: 80px; padding: 4px; overflow: auto; scrollbar-color: #616161 transparent; }
+.file-row, .folder-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 7px 8px; border: 0; border-radius: 8px; color: #e6e6e6; background: transparent; text-align: left; font-size: .875rem; }
+.file-row:hover, .folder-row:hover { background: var(--slate); }
+.file-row[aria-current="page"] { background: var(--pink); color: var(--ink); font-weight: 600; }
+.file-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-row { cursor: pointer; list-style: none; }
+.folder-row::-webkit-details-marker { display: none; }
+.folder-row::before { width: 6px; height: 6px; flex: none; border-right: 1px solid; border-bottom: 1px solid; transform: rotate(-45deg); content: ""; }
+.folder-branch[open] > .folder-row::before { transform: translateY(-1px) rotate(45deg); }
+.folder-items { margin-inline-start: 8px; padding-inline-start: 10px; border-inline-start: 1px solid var(--slate-border); }
+.pin-mark { width: 6px; height: 6px; margin-left: auto; flex: none; transform: rotate(45deg); background: currentColor; }
+.tags-area { flex: none; padding: 12px 8px; border-top: 1px solid var(--slate-border); }
+.tags-area h3 { margin-bottom: 8px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; max-height: 112px; overflow: auto; }
+.tag { max-width: 100%; padding: 4px 8px; border: 0; border-radius: 9999px; background: var(--slate); color: var(--paper); font: .75rem/1.125rem var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag:hover { background: var(--slate-border); }
+.tag[aria-pressed="true"] { background: var(--pink); color: var(--ink); }
+.vault-status { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 2px 8px; color: #d9d9d9; font-size: .8125rem; }
+.save-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--pink); }
+.vault-status[data-error="true"] { color: var(--pink); }
+.vault-status[data-error="true"] .save-dot { background: transparent; border: 1px solid currentColor; }
+
+.note { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; background: var(--paper); border: 1px solid var(--line); }
+.note-bar { display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 12px; padding: 10px 14px 10px 20px; border-bottom: 1px solid #e6e6e6; }
+.breadcrumb { overflow: hidden; color: var(--muted); font: .75rem/1.125rem var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.note-actions, .mode-switch { display: flex; align-items: center; gap: 4px; flex: none; }
+.mode-switch { gap: 1px; padding: 3px; border-radius: 9999px; background: var(--soft); }
+.mode-switch .button.small { min-height: 28px; }
+.files-toggle { display: none; }
+.note-scroll { min-height: 0; overflow: auto; }
+.note-document, .note-empty { width: min(100% - 80px, 710px); margin-inline: auto; padding: 48px 0 56px; }
+:is(.note-document, .note-empty) > h1 { margin: 0 0 28px; font-size: clamp(2.125rem, 4vw, 3.5rem); line-height: 1.02; font-weight: 500; letter-spacing: -.038em; overflow-wrap: anywhere; }
+.note-empty > p { color: var(--muted); }
+#editor { display: block; width: 100%; min-height: min(52vh, 540px); padding: 16px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: #f5f5f5; font: 1rem/1.65 var(--mono); tab-size: 4; }
+#editor::selection { background: var(--pink); }
+.note-status { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; padding: 8px 16px; border-top: 1px solid #e6e6e6; color: var(--muted); font: .75rem/1.125rem var(--mono); }
+#word-count { white-space: nowrap; }
+#notice { min-width: 0; overflow-wrap: anywhere; }
+
+.context { display: none; padding: 24px 16px; overflow: auto; border: 1px solid var(--line); background: var(--soft); }
+.context section + section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.context .eyebrow { margin: 0 0 8px 4px; color: var(--ink); }
+.outline-row, .backlink { display: block; width: 100%; padding: 8px 6px 8px calc(6px + var(--indent, 0) * 10px); border: 0; border-radius: 8px; background: transparent; color: var(--ink); text-align: left; font-size: .875rem; overflow-wrap: anywhere; }
+.outline-row:hover, .backlink:hover { background: #e6e6e6; }
+.backlink strong, .backlink small, .result strong, .result small { display: block; }
+.backlink small, .result small { color: var(--muted); font: .75rem/1.1rem var(--mono); overflow-wrap: anywhere; }
+.quiet { margin: 4px; color: var(--muted); font-size: .875rem; }
+.sidebar-empty { color: #cfcfcf; }
+
+.rendered { font-size: 1rem; line-height: 1.625; overflow-wrap: anywhere; }
+.rendered > :first-child { margin-top: 0; }
+.rendered > :last-child { margin-bottom: 0; }
+.rendered :is(h1, h2, h3, h4, h5, h6) { margin: 1.35em 0 .45em; color: var(--ink); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; scroll-margin-top: 16px; }
+.rendered h1 { font-size: 2rem; }
+.rendered h2 { font-size: 1.45rem; }
+.rendered h3 { font-size: 1.2rem; }
+.rendered :is(h4, h5, h6) { font-size: 1rem; }
+.rendered :is(p, ul, ol, blockquote, pre, .table-scroll) { margin: 0 0 16px; }
+.rendered :is(ul, ol) { padding-inline-start: 22px; }
+.rendered li + li { margin-top: 4px; }
+.rendered li > :is(ul, ol) { margin: 4px 0 0; }
+.rendered .task { list-style: none; margin-inline-start: -22px; }
+.rendered .task input { margin: 0 8px 0 0; vertical-align: -1px; accent-color: var(--code-ink); }
+.rendered blockquote { padding: 6px 0 6px 16px; border-left: 3px solid var(--pink-strong); color: var(--muted); }
+.rendered blockquote > :last-child { margin-bottom: 0; }
+.rendered a[href] { color: var(--code-ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.rendered .missing-link { text-decoration-style: dashed; }
+.rendered code { font-family: var(--mono); font-size: .875em; }
+.rendered :not(pre) > code { padding: 2px 5px; border-radius: 4px; background: var(--code-bg); color: var(--code-ink); }
+.rendered pre { overflow: auto; padding: 12px 16px; border-radius: 8px; background: var(--soft); line-height: 1.5; }
+.rendered pre code { white-space: pre; }
+.rendered hr { margin: 24px 0; border: 0; border-top: 1px solid var(--line); }
+.table-scroll { max-width: 100%; overflow: auto; }
+.rendered table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+.rendered :is(th, td) { padding: 8px 12px; border: 1px solid var(--line); text-align: start; }
+.rendered th { background: var(--soft); }
+.rendered [data-align="left"] { text-align: left; }
+.rendered [data-align="center"] { text-align: center; }
+.rendered [data-align="right"] { text-align: right; }
+
+.dialog { width: min(520px, calc(100% - 32px)); max-height: min(700px, calc(100dvh - 40px)); padding: 20px; border: 1px solid var(--line); border-radius: 24px; background: var(--paper); color: var(--ink); box-shadow: 0 16px 54px #0003; }
+.dialog::backdrop { background: #16161670; }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
+.dialog-head h2 { margin: 0; font-size: 1.375rem; font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; }
+.dialog input { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid #cfcfcf; border-radius: 8px; background: #fff; color: var(--ink); }
+.field-label { display: block; margin: 0 0 6px; font-size: .875rem; }
+.helper, .form-error { margin: 8px 0 0; color: var(--muted); font-size: .8125rem; }
+.form-error { color: var(--code-ink); }
+.form-error:empty { display: none; }
+.dialog-actions { display: flex; justify-content: end; gap: 8px; margin-top: 20px; }
+.search-results { display: grid; gap: 4px; max-height: min(420px, 54vh); margin-top: 10px; padding: 4px; overflow: auto; }
+.result, .option { width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; color: inherit; background: transparent; text-align: left; }
+.result:hover, .option:hover, .result:focus-visible { background: var(--soft); }
+.result .excerpt { margin-top: 4px; font: .8125rem/1.2rem Helvetica, system-ui, sans-serif; }
+.option-list { display: grid; gap: 3px; }
+.trash-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; overflow-wrap: anywhere; }
+.noscript { margin: 16px; }
+
+@media (min-width: 70rem) {
+  body.details-open .layout { grid-template-columns: 256px minmax(0, 1fr) 220px; }
+  body.details-open .context { display: block; }
+}
+
+@media (max-width: 69.999rem) {
+  body.details-open .context { position: fixed; z-index: 5; top: 106px; right: 28px; display: block; width: min(320px, calc(100% - 56px)); max-height: 70dvh; box-shadow: 0 12px 32px #0002; }
+}
+
+@media (max-width: 47.999rem) {
+  body { padding: 12px; }
+  .topbar { display: flex; justify-content: space-between; gap: 4px; min-height: 50px; padding: 4px 4px 4px 8px; }
+  .brand { font-size: 1rem; gap: 6px; }
+  .mark { width: 26px; height: 26px; }
+  .search-button { justify-content: center; min-width: 36px; padding-inline: 7px; }
+  .search-button kbd { display: none; }
+  .search-button .icon + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .top-actions { justify-content: flex-end; gap: 4px; }
+  .top-actions .button { gap: 4px; padding-inline: 8px; font-size: .75rem; }
+  .top-actions .daily-button .icon { display: none; }
+  .layout { grid-template-columns: minmax(0, 1fr); min-height: 480px; height: calc(100dvh - 88px); margin-top: 12px; }
+  .sidebar { display: none; }
+  body.files-open .sidebar { position: fixed; z-index: 6; top: 124px; left: 12px; bottom: 12px; display: flex; width: min(290px, calc(100% - 24px)); min-height: 0; box-shadow: 0 12px 32px #0004; }
+  body.details-open .context { top: 124px; right: 12px; width: min(300px, calc(100% - 24px)); }
+  .note-bar { min-height: 48px; padding: 6px; gap: 4px; }
+  .note-bar .icon-button { min-width: 28px; width: 28px; min-height: 32px; }
+  .note-bar .button.small { padding-inline: 7px; }
+  .breadcrumb { flex: 1; font-size: .6875rem; }
+  .files-toggle { display: inline-flex; background: var(--soft); }
+  .note-document, .note-empty { width: calc(100% - 32px); padding-top: 28px; }
+  .note-document > h1 { margin-bottom: 18px; }
+  #editor { padding: 12px; min-height: 55vh; }
+}
+
+@media (prefers-reduced-motion: reduce) { .button, .icon-button { transition: none; } }
+
+</style>
+</head>
+<body>
+  <a class="skip" href="#note">Skip to note</a>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true">m</span><span>Typeset</span></div>
+    <button class="button search-button" id="open-search" type="button"><span class="icon icon-search" aria-hidden="true"></span><span>Find a note</span><kbd id="search-shortcut">Ctrl K</kbd></button>
+    <div class="top-actions">
+      <button class="button daily-button" id="daily" type="button"><span class="icon icon-calendar" aria-hidden="true"></span>Today</button>
+      <button class="button primary" id="new-note" type="button"><span class="plus" aria-hidden="true">+</span> New note</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Vault navigation">
+      <div class="vault-heading">
+        <div><span class="eyebrow">Vault</span><h2>Personal notes</h2></div>
+        <button type="button" class="icon-button sidebar-settings" id="open-vault" aria-label="Vault options" title="Vault options">···</button>
+      </div>
+      <div class="file-actions">
+        <button type="button" class="button small" id="all-notes" aria-pressed="true">All notes</button>
+        <button type="button" class="button small" id="pinned" aria-pressed="false">Pinned</button>
+        <button type="button" class="icon-button" id="new-folder" aria-label="New folder" title="New folder"><span class="icon icon-folder-plus" aria-hidden="true"></span></button>
+      </div>
+      <nav class="files" id="file-tree" aria-label="Notes and folders"></nav>
+      <div class="tags-area" id="tags-area" hidden>
+        <h3 class="eyebrow">Tags</h3>
+        <div class="tags" id="tags"></div>
+      </div>
+      <footer class="vault-status"><span class="save-dot" aria-hidden="true"></span><span id="save-status" role="status">Opening vault…</span></footer>
+    </aside>
+
+    <section class="note" id="note" tabindex="-1" aria-label="Note workspace">
+      <header class="note-bar">
+        <button type="button" class="button small files-toggle" id="toggle-files" aria-controls="sidebar" aria-expanded="false">Notes</button>
+        <div class="breadcrumb" id="breadcrumb"></div>
+        <div class="note-actions" id="note-actions" hidden>
+          <div class="mode-switch" role="group" aria-label="Note mode">
+            <button type="button" class="button small" id="read-mode" aria-pressed="true">Read</button>
+            <button type="button" class="button small" id="write-mode" aria-pressed="false">Write</button>
+          </div>
+          <button type="button" class="icon-button details-toggle" id="toggle-details" aria-controls="context" aria-expanded="true" aria-label="Toggle note details" title="Toggle note details"><span class="icon icon-columns" aria-hidden="true"></span></button>
+          <button type="button" class="icon-button" id="note-menu" aria-label="Note options" title="Note options">···</button>
+        </div>
+      </header>
+      <div class="note-scroll" id="note-scroll">
+        <div class="note-empty" id="note-empty"><h1>Your notes</h1><p>Create a note or import a Markdown folder to get started.</p></div>
+        <div class="note-document" id="note-document" hidden>
+          <h1 id="note-title"></h1>
+          <article class="rendered" id="rendered"></article>
+          <label class="sr-only" for="editor">Markdown source</label>
+          <textarea id="editor" placeholder="Start writing in Markdown…" spellcheck="false" autocomplete="off" hidden></textarea>
+        </div>
+      </div>
+      <footer class="note-status"><span id="notice" role="status"></span><span id="word-count"></span></footer>
+    </section>
+
+    <aside class="context" id="context" aria-label="Note details">
+      <section><h2 class="eyebrow">Outline</h2><div id="outline"></div></section>
+      <section><h2 class="eyebrow" id="backlinks-label">Backlinks</h2><div id="backlinks"></div></section>
+    </aside>
+  </main>
+
+  <dialog id="search-dialog" class="dialog" aria-labelledby="search-title">
+    <div class="dialog-head"><h2 id="search-title">Find a note</h2><button type="button" class="icon-button" data-close aria-label="Close search">×</button></div>
+    <label class="sr-only" for="search-query">Search titles and notes</label>
+    <input id="search-query" type="search" placeholder="Search titles, text, or #tags" autocomplete="off">
+    <div id="search-results" class="search-results"></div>
+  </dialog>
+
+  <dialog id="path-dialog" class="dialog" aria-labelledby="path-title">
+    <form id="path-form">
+      <div class="dialog-head"><h2 id="path-title"></h2><button type="button" class="icon-button" data-close aria-label="Close">×</button></div>
+      <label class="field-label" id="path-label" for="path-input">Path</label>
+      <input id="path-input" required autocomplete="off" placeholder="Projects/Meeting notes">
+      <p class="helper">Use a slash to put it in a folder.</p>
+      <p class="form-error" id="path-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-close>Cancel</button><button type="submit" class="button primary" id="path-submit">Create</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="options-dialog" class="dialog" aria-labelledby="options-title">
+    <div class="dialog-head"><h2 id="options-title"></h2><button type="button" class="icon-button" data-close aria-label="Close">×</button></div>
+    <div class="option-list" id="option-list"></div>
+  </dialog>
+
+  <dialog id="trash-dialog" class="dialog" aria-labelledby="trash-title">
+    <div class="dialog-head"><h2 id="trash-title">Trash</h2><button type="button" class="icon-button" data-close aria-label="Close trash">×</button></div>
+    <div class="search-results" id="trash-list"></div>
+  </dialog>
+
+  <input type="file" id="import-files" accept=".md,.markdown,.mdown,.mkd,.mkdn,.txt" multiple hidden>
+  <input type="file" id="import-folder" webkitdirectory multiple hidden>
+  <noscript><p class="noscript">Enable JavaScript to open your vault.</p></noscript>
+<!-- Marked license
+# License information
+
+## Contribution License Agreement
+
+If you contribute code to this project, you are implicitly allowing your code
+to be distributed under the MIT license. You are also implicitly verifying that
+all code is your original work. `</legalese>`
+
+## Marked
+
+Copyright (c) 2018+, MarkedJS (https://github.com/markedjs/)
+Copyright (c) 2011-2018, Christopher Jeffrey (https://github.com/chjj/)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+## Markdown
+
+Copyright © 2004, John Gruber
+http://daringfireball.net/
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+* Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+* Neither the name “Markdown” nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+This software is provided by the copyright holders and contributors “as is” and any express or implied warranties, including, but not limited to, the implied warranties of merchantability and fitness for a particular purpose are disclaimed. In no event shall the copyright owner or contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) however caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this software, even if advised of the possibility of such damage.
+
+-->
+<script>
+/**
+ * marked v18.0.11 - a markdown parser
+ * Copyright (c) 2018-2026, MarkedJS. (MIT License)
+ * Copyright (c) 2011-2018, Christopher Jeffrey. (MIT License)
+ * https://github.com/markedjs/marked
+ */
+
+/**
+ * DO NOT EDIT THIS FILE
+ * The code in this file is generated from files in ./src/
+ */
+(function(g,f){if(typeof exports=="object"&&typeof module<"u"){module.exports=f()}else if("function"==typeof define && define.amd){define("marked",f)}else {g["marked"]=f()}}(typeof globalThis < "u" ? globalThis : typeof self < "u" ? self : this,function(){var exports={};var __exports=exports;var module={exports};
+"use strict";var j=Object.defineProperty;var we=Object.getOwnPropertyDescriptor;var ye=Object.getOwnPropertyNames;var Pe=Object.prototype.hasOwnProperty;var Se=(l,e)=>{for(var t in e)j(l,t,{get:e[t],enumerable:!0})},_e=(l,e,t,n)=>{if(e&&typeof e=="object"||typeof e=="function")for(let s of ye(e))!Pe.call(l,s)&&s!==t&&j(l,s,{get:()=>e[s],enumerable:!(n=we(e,s))||n.enumerable});return l};var $e=l=>_e(j({},"__esModule",{value:!0}),l);var Lt={};Se(Lt,{Hooks:()=>P,Lexer:()=>x,Marked:()=>D,Parser:()=>b,Renderer:()=>y,TextRenderer:()=>_,Tokenizer:()=>w,defaults:()=>R,getDefaults:()=>z,lexer:()=>$t,marked:()=>g,options:()=>Tt,parse:()=>St,parseInline:()=>Pt,parser:()=>_t,setOptions:()=>wt,use:()=>Re,walkTokens:()=>yt});module.exports=$e(Lt);function z(){return{async:!1,breaks:!1,extensions:null,gfm:!0,hooks:null,pedantic:!1,renderer:null,silent:!1,tokenizer:null,walkTokens:null}}var R=z();function F(l){R=l}var M={exec:()=>null};function I(l){let e=[];return t=>{let n=Math.max(0,Math.min(3,t-1)),s=e[n];return s||(s=l(n),e[n]=s),s}}function k(l,e=""){let t=typeof l=="string"?l:l.source,n={replace:(s,r)=>{let i=typeof r=="string"?r:r.source;return i=i.replace(m.caret,"$1"),t=t.replace(s,i),n},getRegex:()=>new RegExp(t,e)};return n}var Le=((l="")=>{try{return!!new RegExp("(?<=1)(?<!1)"+l)}catch{return!1}})(),m={codeRemoveIndent:/^(?: {1,4}| {0,3}\t)/gm,outputLinkReplace:/\\([\[\]])/g,indentCodeCompensation:/^(\s+)(?:```)/,beginningSpace:/^\s+/,endingHash:/#$/,startingSpaceChar:/^ /,endingSpaceChar:/ $/,nonSpaceChar:/[^ ]/,newLineCharGlobal:/\n/g,tabCharGlobal:/\t/g,multipleSpaceGlobal:/\s+/g,blankLine:/^[ \t]*$/,doubleBlankLine:/\n[ \t]*\n[ \t]*$/,blockquoteStart:/^ {0,3}>/,blockquoteSetextReplace:/\n {0,3}((?:=+|-+) *)(?=\n|$)/g,blockquoteSetextReplace2:/^ {0,3}>[ \t]?/gm,listReplaceNesting:/^ {1,4}(?=( {4})*[^ ])/g,listIsTask:/^\[[ xX]\] +\S/,listReplaceTask:/^\[[ xX]\] +/,listTaskCheckbox:/\[[ xX]\]/,anyLine:/\n.*\n/,hrefBrackets:/^<(.*)>$/,tableDelimiter:/[:|]/,tableAlignChars:/^\||\| *$/g,tableRowBlankLine:/\n[ \t]*$/,tableAlignRight:/^ *-+: *$/,tableAlignCenter:/^ *:-+: *$/,tableAlignLeft:/^ *:-+ *$/,startATag:/^<a /i,endATag:/^<\/a>/i,startPreScriptTag:/^<(pre|code|kbd|script)(\s|>)/i,endPreScriptTag:/^<\/(pre|code|kbd|script)(\s|>)/i,startAngleBracket:/^</,endAngleBracket:/>$/,pedanticHrefTitle:/^([^'"]*[^\s])\s+(['"])(.*)\2/,unicodeAlphaNumeric:/[\p{L}\p{N}]/u,escapeTest:/[&<>"']/,escapeReplace:/[&<>"']/g,escapeTestNoEncode:/[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/,escapeReplaceNoEncode:/[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/g,caret:/(^|[^\[])\^/g,percentDecode:/%25/g,findPipe:/\|/g,splitPipe:/ \|/,slashPipe:/\\\|/g,carriageReturn:/\r\n|\r/g,spaceLine:/^ +$/gm,notSpaceStart:/^\S*/,endingNewline:/\n$/,listItemRegex:l=>new RegExp(`^( {0,3}${l})((?:[	 ][^\\n]*)?(?:\\n|$))`),nextBulletRegex:I(l=>new RegExp(`^ {0,${l}}(?:[*+-]|\\d{1,9}[.)])((?:[ 	][^\\n]*)?(?:\\n|$))`)),hrRegex:I(l=>new RegExp(`^ {0,${l}}((?:- *){3,}|(?:_ *){3,}|(?:\\* *){3,})(?:\\n+|$)`)),fencesBeginRegex:I(l=>new RegExp(`^ {0,${l}}(?:\`\`\`|~~~)`)),headingBeginRegex:I(l=>new RegExp(`^ {0,${l}}#`)),htmlBeginRegex:I(l=>new RegExp(`^ {0,${l}}<(?:[a-z].*>|!--)`,"i")),blockquoteBeginRegex:I(l=>new RegExp(`^ {0,${l}}>`))},Ee=/^(?:[ \t]*(?:\n|$))+/,ze=/^((?: {4}| {0,3}\t)[^\n]+(?:\n(?:[ \t]*(?:\n|$))*)?)+/,Me=/^ {0,3}(`{3,}(?=[^`\n]*(?:\n|$))|~{3,})([^\n]*)(?:\n|$)(?:|([\s\S]*?)(?:\n|$))(?: {0,3}\1[~`]* *(?=\n|$)|$)/,v=/^ {0,3}((?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/,Ae=/^ {0,3}(#{1,6})(?=\s|$)(.*)(?:\n+|$)/,K=/ {0,3}(?:[*+-]|\d{1,9}[.)])/,ae=/^(?!bull |blockCode|fences|blockquote|heading|html|table)((?:.|\n(?!\s*?\n|bull |blockCode|fences|blockquote|heading|html|table))+?)\n {0,3}(=+|-+) *(?:\n+|$)/,le=k(ae).replace(/bull/g,K).replace(/blockCode/g,/(?: {4}| {0,3}\t)/).replace(/fences/g,/ {0,3}(?:`{3,}|~{3,})/).replace(/blockquote/g,/ {0,3}>/).replace(/heading/g,/ {0,3}#{1,6}(?:\s|$)/).replace(/html/g,/ {0,3}<[^\n>]+>\n/).replace(/\|table/g,"").getRegex(),Ie=k(ae).replace(/bull/g,K).replace(/blockCode/g,/(?: {4}| {0,3}\t)/).replace(/fences/g,/ {0,3}(?:`{3,}|~{3,})/).replace(/blockquote/g,/ {0,3}>/).replace(/heading/g,/ {0,3}#{1,6}(?:\s|$)/).replace(/html/g,/ {0,3}<[^\n>]+>\n/).replace(/table/g,/ {0,3}\|?(?:[:\- ]*\|)+[\:\- ]*\n/).getRegex(),W=/^([^\n]+(?:\n(?!hr|heading|lheading|blockquote|fences|list|html|table|[ \t]+\n)[^\n]+)*)/,Ce=/^[^\n]+/,X=/(?!\s*\])(?:\\[\s\S]|[^\[\]\\])+/,Be=k(/^ {0,3}\[(label)\]: *(?:\n[ \t]*)?([^<\s][^\s]*|<.*?>)(?:(?: +(?:\n[ \t]*)?| *\n[ \t]*)(title))? *(?:\n+|$)/).replace("label",X).replace("title",/(?:"(?:\\"?|[^"\\])*"|'[^'\n]*(?:\n[^'\n]+)*\n?'|\([^()]*\))/).getRegex(),De=k(/^(bull)([ \t][^\n]*?)?(?:\n|$)/).replace(/bull/g,K).getRegex(),Q="address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|meta|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul",J=/<!--(?:-?>|[\s\S]*?(?:-->|$))/,qe=k("^ {0,3}(?:<(script|pre|style|textarea)[\\s>][\\s\\S]*?(?:</\\1>[^\\n]*\\n*|$)|comment[^\\n]*(\\n+|$)|<\\?[\\s\\S]*?(?:\\?>[^\\n]*\\n*|$)|<![A-Z][\\s\\S]*?(?:>[^\\n]*\\n*|$)|<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>[^\\n]*\\n*|$)|</?(tag)(?: +|\\n|/?>)[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$)|<(?!script|pre|style|textarea)([a-z][\\w-]*)(?:attribute)*? */?>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$)|</(?!script|pre|style|textarea)[a-z][\\w-]*\\s*>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$))","i").replace("comment",J).replace("tag",Q).replace("attribute",/ +[a-zA-Z:_][\w.:-]*(?: *= *"[^"\n]*"| *= *'[^'\n]*'| *= *[^\s"'=<>`]+)?/).getRegex(),ue=l=>k(W).replace("hr",v).replace("heading"," {0,3}#{1,6}(?:\\s|$)").replace("|lheading","").replace("|table","").replace("blockquote"," {0,3}>").replace("fences"," {0,3}(?:`{3,}(?=[^`\\n]*(?:\\n|$))|~~~)[^\\n]*(?:\\n|$)").replace("list",l).replace("html","</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag",Q).getRegex(),ve=ue(/ {0,3}(?:[*+-]|1[.)])[ \t]+[^ \t\n]/),He=ue(/ {0,3}(?:[*+-]|\d{1,9}[.)])(?:[ \t]|\n|$)/),Ze=k(/^( {0,3}> ?(paragraph|[^\n]*)(?:\n|$))+/).replace("paragraph",He).getRegex(),V={blockquote:Ze,code:ze,def:Be,fences:Me,heading:Ae,hr:v,html:qe,lheading:le,list:De,newline:Ee,paragraph:ve,table:M,text:Ce},ie=k("^ *([^\\n ].*)\\n {0,3}((?:\\| *)?:?-+:? *(?:\\| *:?-+:? *)*(?:\\| *)?)(?:\\n((?:(?! *\\n|hr|heading|blockquote|code|fences|list|html).*(?:\\n|$))*)\\n*|$)").replace("hr",v).replace("heading"," {0,3}#{1,6}(?:\\s|$)").replace("blockquote"," {0,3}>").replace("code","(?: {4}| {0,3}	)[^\\n]").replace("fences"," {0,3}(?:`{3,}(?=[^`\\n]*(?:\\n|$))|~~~)[^\\n]*(?:\\n|$)").replace("list"," {0,3}(?:[*+-]|1[.)])[ \\t]").replace("html","</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag",Q).getRegex(),Ge={...V,lheading:Ie,table:ie,paragraph:k(W).replace("hr",v).replace("heading"," {0,3}#{1,6}(?:\\s|$)").replace("|lheading","").replace("table",ie).replace("blockquote"," {0,3}>").replace("fences"," {0,3}(?:`{3,}(?=[^`\\n]*(?:\\n|$))|~~~)[^\\n]*(?:\\n|$)").replace("list"," {0,3}(?:[*+-]|1[.)])[ \\t]+[^ \\t\\n]").replace("html","</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag",Q).getRegex()},Qe={...V,html:k(`^ *(?:comment *(?:\\n|\\s*$)|<(tag)[\\s\\S]+?</\\1> *(?:\\n{2,}|\\s*$)|<tag(?:"[^"]*"|'[^']*'|\\s[^'"/>\\s]*)*?/?> *(?:\\n{2,}|\\s*$))`).replace("comment",J).replace(/tag/g,"(?!(?:a|em|strong|small|s|cite|q|dfn|abbr|data|time|code|var|samp|kbd|sub|sup|i|b|u|mark|ruby|rt|rp|bdi|bdo|span|br|wbr|ins|del|img)\\b)\\w+(?!:|[^\\w\\s@]*@)\\b").getRegex(),def:/^ *\[([^\]]+)\]: *<?([^\s>]+)>?(?: +(["(][^\n]+[")]))? *(?:\n+|$)/,heading:/^(#{1,6})(.*)(?:\n+|$)/,fences:M,lheading:/^(.+?)\n {0,3}(=+|-+) *(?:\n+|$)/,paragraph:k(W).replace("hr",v).replace("heading",` *#{1,6} *[^
+]`).replace("lheading",le).replace("|table","").replace("blockquote"," {0,3}>").replace("|fences","").replace("|list","").replace("|html","").replace("|tag","").getRegex()},Ne=/^\\([!"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])/,je=/^(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/,pe=/^( {2,}|\\)\n(?!\s*$)/,Fe=/^(`+|[^`])(?:(?= {2,}\n)|[\s\S]*?(?:(?=[\\<!\[`*_]|\b_|$)|[^ ](?= {2,}\n)))/,$=/[\p{P}\p{S}]/u,C=/[\s\p{P}\p{S}]/u,H=/[^\s\p{P}\p{S}]/u,Ue=k(/^((?![*_])punctSpace)/,"u").replace(/punctSpace/g,C).getRegex(),Ke=/[\p{Pi}\p{Ps}"']/u,ce=/(?!~)[\p{P}\p{S}]/u,We=/(?!~)[\s\p{P}\p{S}]/u,Xe=/(?:[^\s\p{P}\p{S}]|~)/u,Je=k(/link|precode-code|html/,"g").replace("link",/\[(?:[^\[\]`]|(?<a>`+)[^`]+\k<a>(?!`))*?\]\((?:\\[\s\S]|[^\\\(\)]|\((?:\\[\s\S]|[^\\\(\)])*\))*\)/).replace("precode-",Le?"(?<!`)()":"(^^|[^`])").replace("code",/(?<b>`+)[^`]+\k<b>(?!`)/).replace("html",/<(?! )[^<>]*?>/).getRegex(),he=/^(?:\*+(?:((?!\*)punct)|([^\s*]))?)|^_+(?:((?!_)punct)|([^\s_]))?/,Ve=k(he,"u").replace(/punct/g,$).getRegex(),Ye=k(he,"u").replace(/punct/g,ce).getRegex(),et=/^(?:\*+(?:((?!\*)(?!openQuote)punct)|([^\s*]))?)|^_+(?:((?!_)(?!openQuote)punct)|([^\s_]))?/,tt=k(et,"u").replace(/openQuote/g,Ke).replace(/punct/g,$).getRegex(),ke="^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)punct(\\*+)(?=[\\s]|$)|notPunctSpace(\\*+)(?!\\*)(?=punctSpace|$)|(?!\\*)punctSpace(\\*+)(?=notPunctSpace)|[\\s](\\*+)(?!\\*)(?=punct)|(?!\\*)punct(\\*+)(?!\\*)(?=punct)|notPunctSpace(\\*+)(?=notPunctSpace)",nt=k(ke,"gu").replace(/notPunctSpace/g,H).replace(/punctSpace/g,C).replace(/punct/g,$).getRegex(),rt=k(ke,"gu").replace(/notPunctSpace/g,Xe).replace(/punctSpace/g,We).replace(/punct/g,ce).getRegex(),st="^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)punct(\\*+)(?=[\\s]|$)|notPunctSpace(\\*+)(?!\\*)(?=punctSpace|$)|(?!\\*)[\\s](\\*+)(?=notPunctSpace)|[\\s](\\*+)(?!\\*)(?=punct)|(?!\\*)punct(\\*+)(?!\\*)(?=punct)|(?:(?!\\*)punct|notPunctSpace)(\\*+)(?!\\*)(?=notPunctSpace)",it=k(st,"gu").replace(/notPunctSpace/g,H).replace(/punctSpace/g,C).replace(/punct/g,$).getRegex(),ot=k("^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)punct(_+)(?=[\\s]|$)|notPunctSpace(_+)(?!_)(?=punctSpace|$)|(?!_)punctSpace(_+)(?=notPunctSpace)|[\\s](_+)(?!_)(?=punct)|(?!_)punct(_+)(?!_)(?=punct)","gu").replace(/notPunctSpace/g,H).replace(/punctSpace/g,C).replace(/punct/g,$).getRegex(),at="^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)punct(_+)(?=[\\s]|$)|notPunctSpace(_+)(?!_)(?=punctSpace|$)|(?!_)[\\s](_+)(?=notPunctSpace)|[\\s](_+)(?!_)(?=punct)|(?!_)punct(_+)(?!_)(?=punct)|(?:(?!_)punct|notPunctSpace)(_+)(?!_)(?=notPunctSpace)",lt=k(at,"gu").replace(/notPunctSpace/g,H).replace(/punctSpace/g,C).replace(/punct/g,$).getRegex(),ut=k(/^~~?(?:((?!~)punct)|[^\s~])/,"u").replace(/punct/g,$).getRegex(),pt="^[^~]+(?=[^~])|(?!~)punct(~~?)(?=[\\s]|$)|notPunctSpace(~~?)(?!~)(?=punctSpace|$)|(?!~)punctSpace(~~?)(?=notPunctSpace)|[\\s](~~?)(?!~)(?=punct)|(?!~)punct(~~?)(?!~)(?=punct)|notPunctSpace(~~?)(?=notPunctSpace)",ct=k(pt,"gu").replace(/notPunctSpace/g,H).replace(/punctSpace/g,C).replace(/punct/g,$).getRegex(),ht=k(/\\(punct)/,"gu").replace(/punct/g,$).getRegex(),kt=k(/^<(scheme:[^\s\x00-\x1f<>]*|email)>/).replace("scheme",/[a-zA-Z][a-zA-Z0-9+.-]{1,31}/).replace("email",/[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+(@)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(?![-_])/).getRegex(),dt=k(J).replace("(?:-->|$)","-->").getRegex(),gt=k("^comment|^</[a-zA-Z][\\w:-]*\\s*>|^<[a-zA-Z][\\w-]*(?:attribute)*?\\s*/?>|^<\\?[\\s\\S]*?\\?>|^<![a-zA-Z]+\\s[\\s\\S]*?>|^<!\\[CDATA\\[[\\s\\S]*?\\]\\]>").replace("comment",dt).replace("attribute",/\s+[a-zA-Z:_][\w.:-]*(?:\s*=\s*"[^"]*"|\s*=\s*'[^']*'|\s*=\s*[^\s"'=<>`]+)?/).getRegex(),G=/(?:\[(?:\\[\s\S]|[^\[\]\\])*\]|\\[\s\S]|`+(?!`)[^`]*?`+(?!`)|``+(?=\])|[^\[\]\\`])*?/,ft=k(/^!?\[(label)\]\(\s*(href)(?:(?:[ \t]+(?:\n[ \t]*)?|\n[ \t]*)(title))?\s*\)/).replace("label",G).replace("href",/<(?:\\.|[^\n<>\\])+>|[^ \t\n\x00-\x1f]+|(?=\))/).replace("title",/"(?:\\"?|[^"\\])*"|'(?:\\'?|[^'\\])*'|\((?:\\\)?|[^)\\])*\)/).getRegex(),de=k(/^!?\[(label)\]\[(ref)\]/).replace("label",G).replace("ref",X).getRegex(),ge=k(/^!?\[(ref)\](?:\[\])?/).replace("ref",X).getRegex(),mt=k("reflink|nolink(?!\\()","g").replace("reflink",de).replace("nolink",ge).getRegex(),oe=/[hH][tT][tT][pP][sS]?|[fF][tT][pP]/,Y={_backpedal:M,anyPunctuation:ht,autolink:kt,blockSkip:Je,br:pe,code:je,del:M,delLDelim:M,delRDelim:M,emStrongLDelim:Ve,emStrongRDelimAst:nt,emStrongRDelimUnd:ot,escape:Ne,link:ft,nolink:ge,punctuation:Ue,reflink:de,reflinkSearch:mt,tag:gt,text:Fe,url:M},xt={...Y,emStrongLDelim:tt,emStrongRDelimAst:it,emStrongRDelimUnd:lt,link:k(/^!?\[(label)\]\((.*?)\)/).replace("label",G).getRegex(),reflink:k(/^!?\[(label)\]\s*\[([^\]]*)\]/).replace("label",G).getRegex()},U={...Y,emStrongRDelimAst:rt,emStrongLDelim:Ye,delLDelim:ut,delRDelim:ct,url:k(/^((?:protocol):\/\/|www\.)(?:[a-zA-Z0-9\-]+\.?)+[^\s<]*|^email/).replace("protocol",oe).replace("email",/[A-Za-z0-9._+-]+(@)[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![-_])/).getRegex(),_backpedal:/(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+/,del:/^(~~?)(?=[^\s~])((?:\\[\s\S]|[^\\])*?(?:\\[\s\S]|[^\s~\\]))\1(?=[^~]|$)/,text:k(/^(`+|~+|[^`~])(?:(?=[`~])|(?= {2,}\n)|(?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)|[\s\S]*?(?:(?=[\\<!\[`*~_]|\b_|protocol:\/\/|www\.|$)|[^ ](?= {2,}\n)|[^a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-](?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)))/).replace("protocol",oe).getRegex()},bt={...U,br:k(pe).replace("{2,}","*").getRegex(),text:k(U.text).replace("\\b_","\\b_| {2,}\\n").replace(/\{2,\}/g,"*").getRegex()},Z={normal:V,gfm:Ge,pedantic:Qe},B={normal:Y,gfm:U,breaks:bt,pedantic:xt};var Rt={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"},fe=l=>Rt[l];function T(l,e){if(e){if(m.escapeTest.test(l))return l.replace(m.escapeReplace,fe)}else if(m.escapeTestNoEncode.test(l))return l.replace(m.escapeReplaceNoEncode,fe);return l}function ee(l){try{l=encodeURI(l).replace(m.percentDecode,"%")}catch{return null}return l}function te(l,e){let t=l.replace(m.findPipe,(r,i,o)=>{let u=!1,a=i;for(;--a>=0&&o[a]==="\\";)u=!u;return u?"|":" |"}),n=t.split(m.splitPipe),s=0;if(n[0].trim()||n.shift(),n.length>0&&!n.at(-1)?.trim()&&n.pop(),e)if(n.length>e)n.splice(e);else for(;n.length<e;)n.push("");for(;s<n.length;s++)n[s]=n[s].trim().replace(m.slashPipe,"|");return n}function L(l,e,t){let n=l.length;if(n===0)return"";let s=0;for(;s<n;){let r=l.charAt(n-s-1);if(r===e&&!t)s++;else if(r!==e&&t)s++;else break}return l.slice(0,n-s)}function ne(l){let e=l.split(`
+`),t=e.length-1;for(;t>=0&&m.blankLine.test(e[t]);)t--;return e.length-t<=2?l:e.slice(0,t+1).join(`
+`)}function me(l,e){if(l.indexOf(e[1])===-1)return-1;let t=0;for(let n=0;n<l.length;n++)if(l[n]==="\\")n++;else if(l[n]===e[0])t++;else if(l[n]===e[1]&&(t--,t<0))return n;return t>0?-2:-1}function xe(l,e=0){let t=e,n="";for(let s of l)if(s==="	"){let r=4-t%4;n+=" ".repeat(r),t+=r}else n+=s,t++;return n}function be(l,e,t,n,s){let r=e.href,i=e.title||null,o=l[1].replace(s.other.outputLinkReplace,"$1"),u=l[0].charAt(0)==="!";n.state.inLink=!0;let a=n.state.linkEmitted,p=n.state.inRawBlock;n.state.linkEmitted=!1;let c=n.inlineTokens(o),h=n.state.linkEmitted;if(n.state.linkEmitted=a,n.state.inLink=!1,!u){if(h){n.state.inRawBlock=p;return}n.state.linkEmitted=!0}return{type:u?"image":"link",raw:t,href:r,title:i,text:o,tokens:c}}function Ot(l,e,t){let n=l.match(t.other.indentCodeCompensation);if(n===null)return e;let s=n[1];return e.split(`
+`).map(r=>{let i=r.match(t.other.beginningSpace);if(i===null)return r;let[o]=i;return o.length>=s.length?r.slice(s.length):r}).join(`
+`)}var w=class{options;rules;lexer;constructor(e){this.options=e||R}space(e){let t=this.rules.block.newline.exec(e);if(t&&t[0].length>0)return{type:"space",raw:t[0]}}code(e){let t=this.rules.block.code.exec(e);if(t){let n=this.options.pedantic?t[0]:ne(t[0]),s=n.replace(this.rules.other.codeRemoveIndent,"");return{type:"code",raw:n,codeBlockStyle:"indented",text:s}}}fences(e){let t=this.rules.block.fences.exec(e);if(t){let n=t[0],s=Ot(n,t[3]||"",this.rules);return{type:"code",raw:n,lang:t[2]?t[2].trim().replace(this.rules.inline.anyPunctuation,"$1"):t[2],text:s}}}heading(e){let t=this.rules.block.heading.exec(e);if(t){let n=t[2].trim();if(this.rules.other.endingHash.test(n)){let s=L(n,"#");(this.options.pedantic||!s||this.rules.other.endingSpaceChar.test(s))&&(n=s.trim())}return{type:"heading",raw:L(t[0],`
+`),depth:t[1].length,text:n,tokens:this.lexer.inline(n)}}}hr(e){let t=this.rules.block.hr.exec(e);if(t)return{type:"hr",raw:L(t[0],`
+`)}}blockquote(e){let t=this.rules.block.blockquote.exec(e);if(t){let n=L(t[0],`
+`).split(`
+`),s="",r="",i=[];for(;n.length>0;){let o=!1,u=[],a;for(a=0;a<n.length;a++)if(this.rules.other.blockquoteStart.test(n[a]))u.push(n[a]),o=!0;else if(!o)u.push(n[a]);else break;n=n.slice(a);let p=u.join(`
+`),c=p.replace(this.rules.other.blockquoteSetextReplace,`
+    $1`).replace(this.rules.other.blockquoteSetextReplace2,"");s=s?`${s}
+${p}`:p,r=r?`${r}
+${c}`:c;let h=this.lexer.state.top;if(this.lexer.state.top=!0,this.lexer.blockTokens(c,i,!0),this.lexer.state.top=h,n.length===0)break;let d=i.at(-1);if(d?.type==="code")break;if(d?.type==="blockquote"){let O=d,f=n.join(`
+`),S=O.raw+`
+`+f.replace(this.rules.other.blockquoteSetextReplace2,""),E=this.blockquote(S);i[i.length-1]=E,s=`${s}
+${f}`,r=r.substring(0,r.length-O.text.length)+E.text;break}else if(d?.type==="list"){let O=d,f=O.raw+`
+`+n.join(`
+`),S=this.list(f);i[i.length-1]=S,s=s.substring(0,s.length-d.raw.length)+S.raw,r=r.substring(0,r.length-O.raw.length)+S.raw,n=f.substring(i.at(-1).raw.length).split(`
+`);continue}}return{type:"blockquote",raw:s,tokens:i,text:r}}}list(e){let t=this.rules.block.list.exec(e);if(t){let n=t[1].trim(),s=n.length>1,r={type:"list",raw:"",ordered:s,start:s?+n.slice(0,-1):"",loose:!1,items:[]};n=s?`\\d{1,9}\\${n.slice(-1)}`:`\\${n}`,this.options.pedantic&&(n=s?n:"[*+-]");let i=this.rules.other.listItemRegex(n),o=!1;for(;e;){let a=!1,p="",c="";if(!(t=i.exec(e))||this.rules.block.hr.test(e))break;p=t[0],e=e.substring(p.length);let h=xe(t[2].split(`
+`,1)[0],t[1].length),d=e.split(`
+`,1)[0],O=!h.trim(),f=0;if(this.options.pedantic?(f=2,c=h.trimStart()):O?f=t[1].length+1:(f=h.search(this.rules.other.nonSpaceChar),f=f>4?1:f,c=h.slice(f),f+=t[1].length),O&&this.rules.other.blankLine.test(d)&&(p+=d+`
+`,e=e.substring(d.length+1),a=!0),!a){let S=this.rules.other.nextBulletRegex(f),E=this.rules.other.hrRegex(f),re=this.rules.other.fencesBeginRegex(f),se=this.rules.other.headingBeginRegex(f),Oe=this.rules.other.htmlBeginRegex(f),Te=this.rules.other.blockquoteBeginRegex(f);for(;e;){let N=e.split(`
+`,1)[0],q;if(d=N,this.options.pedantic?(d=d.replace(this.rules.other.listReplaceNesting,"  "),q=d):q=d.replace(this.rules.other.tabCharGlobal,"    "),re.test(d)||se.test(d)||Oe.test(d)||Te.test(d)||S.test(d)||E.test(d))break;if(q.search(this.rules.other.nonSpaceChar)>=f||!d.trim())c+=`
+`+q.slice(f);else{if(O||h.replace(this.rules.other.tabCharGlobal,"    ").search(this.rules.other.nonSpaceChar)>=4||re.test(h)||se.test(h)||E.test(h))break;c+=`
+`+d}O=!d.trim(),p+=N+`
+`,e=e.substring(N.length+1),h=q.slice(f)}}r.loose||(o?r.loose=!0:this.rules.other.doubleBlankLine.test(p)&&(o=!0)),r.items.push({type:"list_item",raw:p,task:!!this.options.gfm&&this.rules.other.listIsTask.test(c),loose:!1,text:c,tokens:[]}),r.raw+=p}let u=r.items.at(-1);if(u)u.raw=u.raw.trimEnd(),u.text=u.text.trimEnd();else return;r.raw=r.raw.trimEnd();for(let a of r.items)if(this.lexer.state.top=!1,a.tokens=this.lexer.blockTokens(a.text,[]),!r.loose){let p=a.tokens.filter(h=>h.type==="space"),c=p.length>0&&p.some(h=>this.rules.other.anyLine.test(h.raw));r.loose=c}for(let a of r.items){let p=a.tokens[0];if(a.task&&(p?.type==="text"||p?.type==="paragraph")){a.text=a.text.replace(this.rules.other.listReplaceTask,""),p.raw=p.raw.replace(this.rules.other.listReplaceTask,""),p.text=p.text.replace(this.rules.other.listReplaceTask,"");for(let h=this.lexer.inlineQueue.length-1;h>=0;h--)if(this.rules.other.listIsTask.test(this.lexer.inlineQueue[h].src)){this.lexer.inlineQueue[h].src=this.lexer.inlineQueue[h].src.replace(this.rules.other.listReplaceTask,"");break}let c=this.rules.other.listTaskCheckbox.exec(a.raw);if(c){let h={type:"checkbox",raw:c[0]+" ",checked:c[0]!=="[ ]"};a.checked=h.checked,r.loose?a.tokens[0]&&["paragraph","text"].includes(a.tokens[0].type)&&"tokens"in a.tokens[0]&&a.tokens[0].tokens?(a.tokens[0].raw=h.raw+a.tokens[0].raw,a.tokens[0].text=h.raw+a.tokens[0].text,a.tokens[0].tokens.unshift(h)):a.tokens.unshift({type:"paragraph",raw:h.raw,text:h.raw,tokens:[h]}):a.tokens.unshift(h)}}else a.task&&(a.task=!1)}if(r.loose)for(let a of r.items){a.loose=!0;for(let p of a.tokens)p.type==="text"&&(p.type="paragraph")}return r}}html(e){let t=this.rules.block.html.exec(e);if(t){let n=ne(t[0]);return{type:"html",block:!0,raw:n,pre:t[1]==="pre"||t[1]==="script"||t[1]==="style",text:n}}}def(e){let t=this.rules.block.def.exec(e);if(t){let n=t[1].toLowerCase().replace(this.rules.other.multipleSpaceGlobal," "),s=t[2]?t[2].replace(this.rules.other.hrefBrackets,"$1").replace(this.rules.inline.anyPunctuation,"$1"):"",r=t[3]?t[3].substring(1,t[3].length-1).replace(this.rules.inline.anyPunctuation,"$1"):t[3];return{type:"def",tag:n,raw:L(t[0],`
+`),href:s,title:r}}}table(e){let t=this.rules.block.table.exec(e);if(!t||!this.rules.other.tableDelimiter.test(t[2]))return;let n=te(t[1]),s=t[2].replace(this.rules.other.tableAlignChars,"").split("|"),r=t[3]?.trim()?t[3].replace(this.rules.other.tableRowBlankLine,"").split(`
+`):[],i={type:"table",raw:L(t[0],`
+`),header:[],align:[],rows:[]};if(n.length===s.length){for(let o of s)this.rules.other.tableAlignRight.test(o)?i.align.push("right"):this.rules.other.tableAlignCenter.test(o)?i.align.push("center"):this.rules.other.tableAlignLeft.test(o)?i.align.push("left"):i.align.push(null);for(let o=0;o<n.length;o++)i.header.push({text:n[o],tokens:this.lexer.inline(n[o]),header:!0,align:i.align[o]});for(let o of r)i.rows.push(te(o,i.header.length).map((u,a)=>({text:u,tokens:this.lexer.inline(u),header:!1,align:i.align[a]})));return i}}lheading(e){let t=this.rules.block.lheading.exec(e);if(t){let n=t[1].trim();return{type:"heading",raw:L(t[0],`
+`),depth:t[2].charAt(0)==="="?1:2,text:n,tokens:this.lexer.inline(n)}}}paragraph(e){let t=this.rules.block.paragraph.exec(e);if(t){let n=t[1].charAt(t[1].length-1)===`
+`?t[1].slice(0,-1):t[1];return{type:"paragraph",raw:t[0],text:n,tokens:this.lexer.inline(n)}}}text(e){let t=this.rules.block.text.exec(e);if(t)return{type:"text",raw:t[0],text:t[0],tokens:this.lexer.inline(t[0])}}escape(e){let t=this.rules.inline.escape.exec(e);if(t)return{type:"escape",raw:t[0],text:t[1]}}tag(e){let t=this.rules.inline.tag.exec(e);if(t)return!this.lexer.state.inLink&&this.rules.other.startATag.test(t[0])?this.lexer.state.inLink=!0:this.lexer.state.inLink&&this.rules.other.endATag.test(t[0])&&(this.lexer.state.inLink=!1),!this.lexer.state.inRawBlock&&this.rules.other.startPreScriptTag.test(t[0])?this.lexer.state.inRawBlock=!0:this.lexer.state.inRawBlock&&this.rules.other.endPreScriptTag.test(t[0])&&(this.lexer.state.inRawBlock=!1),{type:"html",raw:t[0],inLink:this.lexer.state.inLink,inRawBlock:this.lexer.state.inRawBlock,block:!1,text:t[0]}}link(e){let t=this.rules.inline.link.exec(e);if(t){let n=t[2].trim();if(!this.options.pedantic&&this.rules.other.startAngleBracket.test(n)){if(!this.rules.other.endAngleBracket.test(n))return;let i=L(n.slice(0,-1),"\\");if((n.length-i.length)%2===0)return}else{let i=me(t[2],"()");if(i===-2)return;if(i>-1){let u=(t[0].indexOf("!")===0?5:4)+t[1].length+i;t[2]=t[2].substring(0,i),t[0]=t[0].substring(0,u).trim(),t[3]=""}}let s=t[2],r="";if(this.options.pedantic){let i=this.rules.other.pedanticHrefTitle.exec(s);i&&(s=i[1],r=i[3])}else r=t[3]?t[3].slice(1,-1):"";return s=s.trim(),this.rules.other.startAngleBracket.test(s)&&(this.options.pedantic&&!this.rules.other.endAngleBracket.test(n)?s=s.slice(1):s=s.slice(1,-1)),be(t,{href:s&&s.replace(this.rules.inline.anyPunctuation,"$1"),title:r&&r.replace(this.rules.inline.anyPunctuation,"$1")},t[0],this.lexer,this.rules)}}reflink(e,t){let n;if((n=this.rules.inline.reflink.exec(e))||(n=this.rules.inline.nolink.exec(e))){let s=(n[2]||n[1]).replace(this.rules.other.multipleSpaceGlobal," "),r=t[s.toLowerCase()];if(!r){let i=n[0].charAt(0);return{type:"text",raw:i,text:i}}return be(n,r,n[0],this.lexer,this.rules)}}emStrong(e,t,n=""){let s=this.rules.inline.emStrongLDelim.exec(e);if(!s||!s[1]&&!s[2]&&!s[3]&&!s[4]||s[4]&&n.match(this.rules.other.unicodeAlphaNumeric))return;if(!(s[1]||s[3]||"")||!n||this.rules.inline.punctuation.exec(n)){let i=[...s[0]].length-1,o,u,a=i,p=0,c=s[0][0],h=n===c,d=c==="*"?this.rules.inline.emStrongRDelimAst:this.rules.inline.emStrongRDelimUnd;for(d.lastIndex=0,t=t.slice(-1*e.length+i);(s=d.exec(t))!==null;){if(o=s[1]||s[2]||s[3]||s[4]||s[5]||s[6],!o)continue;if(u=[...o].length,s[3]||s[4]){a+=u;continue}else if(s[5]||s[6]){if(i%3&&!((i+u)%3)){p+=u;continue}if(h)break}if(a-=u,a>0)continue;u=Math.min(u,u+a+p);let O=[...s[0]][0].length,f=e.slice(0,i+s.index+O+u);if(Math.min(i,u)%2){let E=f.slice(1,-1);return{type:"em",raw:f,text:E,tokens:this.lexer.inlineTokens(E)}}let S=f.slice(2,-2);return{type:"strong",raw:f,text:S,tokens:this.lexer.inlineTokens(S)}}}}codespan(e){let t=this.rules.inline.code.exec(e);if(t){let n=t[2].replace(this.rules.other.newLineCharGlobal," "),s=this.rules.other.nonSpaceChar.test(n),r=this.rules.other.startingSpaceChar.test(n)&&this.rules.other.endingSpaceChar.test(n);return s&&r&&(n=n.substring(1,n.length-1)),{type:"codespan",raw:t[0],text:n}}}br(e){let t=this.rules.inline.br.exec(e);if(t)return{type:"br",raw:t[0]}}del(e,t,n=""){let s=this.rules.inline.delLDelim.exec(e);if(!s)return;if(!(s[1]||"")||!n||this.rules.inline.punctuation.exec(n)){let i=[...s[0]].length-1,o,u,a=i,p=this.rules.inline.delRDelim;for(p.lastIndex=0,t=t.slice(-1*e.length+i);(s=p.exec(t))!==null;){if(o=s[1]||s[2]||s[3]||s[4]||s[5]||s[6],!o||(u=[...o].length,u!==i))continue;if(s[3]||s[4]){a+=u;continue}if(a-=u,a>0)continue;u=Math.min(u,u+a);let c=[...s[0]][0].length,h=e.slice(0,i+s.index+c+u),d=h.slice(i,-i);return{type:"del",raw:h,text:d,tokens:this.lexer.inlineTokens(d)}}}}autolink(e){let t=this.rules.inline.autolink.exec(e);if(t){let n,s;return t[2]==="@"?(n=t[1],s="mailto:"+n):(n=t[1],s=n),{type:"link",raw:t[0],text:n,href:s,tokens:[{type:"text",raw:n,text:n}]}}}url(e){let t;if(t=this.rules.inline.url.exec(e)){let n,s;if(t[2]==="@")n=t[0],s="mailto:"+n;else{let r;do r=t[0],t[0]=this.rules.inline._backpedal.exec(t[0])?.[0]??"";while(r!==t[0]);n=t[0],t[1]==="www."?s="http://"+t[0]:s=t[0]}return{type:"link",raw:t[0],text:n,href:s,tokens:[{type:"text",raw:n,text:n}]}}}inlineText(e){let t=this.rules.inline.text.exec(e);if(t){let n=this.lexer.state.inRawBlock;return{type:"text",raw:t[0],text:t[0],escaped:n}}}};var x=class l{tokens;options;state;inlineQueue;tokenizer;constructor(e){this.tokens=[],this.tokens.links=Object.create(null),this.options=e||R,this.options.tokenizer=this.options.tokenizer||new w,this.tokenizer=this.options.tokenizer,this.tokenizer.options=this.options,this.tokenizer.lexer=this,this.inlineQueue=[],this.state={inLink:!1,inRawBlock:!1,linkEmitted:!1,top:!0};let t={other:m,block:Z.normal,inline:B.normal};this.options.pedantic?(t.block=Z.pedantic,t.inline=B.pedantic):this.options.gfm&&(t.block=Z.gfm,this.options.breaks?t.inline=B.breaks:t.inline=B.gfm),this.tokenizer.rules=t}static get rules(){return{block:Z,inline:B}}static lex(e,t){return new l(t).lex(e)}static lexInline(e,t){return new l(t).inlineTokens(e)}lex(e){e=e.replace(m.carriageReturn,`
+`),this.blockTokens(e,this.tokens);for(let t=0;t<this.inlineQueue.length;t++){let n=this.inlineQueue[t];this.inlineTokens(n.src,n.tokens)}return this.inlineQueue=[],this.tokens}blockTokens(e,t=[],n=!1){this.tokenizer.lexer=this,this.options.pedantic&&(e=e.replace(m.tabCharGlobal,"    ").replace(m.spaceLine,""));let s=1/0;for(;e;){if(e.length<s)s=e.length;else{this.infiniteLoopError(e.charCodeAt(0));break}let r;if(this.options.extensions?.block?.some(o=>(r=o.call({lexer:this},e,t))?(e=e.substring(r.raw.length),t.push(r),!0):!1))continue;if(r=this.tokenizer.space(e)){e=e.substring(r.raw.length);let o=t.at(-1);r.raw.length===1&&o!==void 0?o.raw+=`
+`:t.push(r);continue}if(r=this.tokenizer.code(e)){e=e.substring(r.raw.length);let o=t.at(-1);o?.type==="paragraph"||o?.type==="text"?(o.raw+=(o.raw.endsWith(`
+`)?"":`
+`)+r.raw,o.text+=`
+`+r.text,this.inlineQueue.at(-1).src=o.text):t.push(r);continue}if(r=this.tokenizer.fences(e)){e=e.substring(r.raw.length),t.push(r);continue}if(r=this.tokenizer.heading(e)){e=e.substring(r.raw.length),t.push(r);continue}if(r=this.tokenizer.hr(e)){e=e.substring(r.raw.length),t.push(r);continue}if(r=this.tokenizer.blockquote(e)){e=e.substring(r.raw.length),t.push(r);continue}if(r=this.tokenizer.list(e)){e=e.substring(r.raw.length),t.push(r);continue}if(r=this.tokenizer.html(e)){e=e.substring(r.raw.length),t.push(r);continue}if(r=this.tokenizer.def(e)){e=e.substring(r.raw.length);let o=t.at(-1);o?.type==="paragraph"||o?.type==="text"?(o.raw+=(o.raw.endsWith(`
+`)?"":`
+`)+r.raw,o.text+=`
+`+r.raw,this.inlineQueue.at(-1).src=o.text):this.tokens.links[r.tag]||(this.tokens.links[r.tag]={href:r.href,title:r.title},t.push(r));continue}if(r=this.tokenizer.table(e)){e=e.substring(r.raw.length),t.push(r);continue}if(r=this.tokenizer.lheading(e)){e=e.substring(r.raw.length),t.push(r);continue}let i=e;if(this.options.extensions?.startBlock){let o=1/0,u=e.slice(1),a;this.options.extensions.startBlock.forEach(p=>{a=p.call({lexer:this},u),typeof a=="number"&&a>=0&&(o=Math.min(o,a))}),o<1/0&&o>=0&&(i=e.substring(0,o+1))}if(this.state.top&&(r=this.tokenizer.paragraph(i))){let o=t.at(-1);n&&o?.type==="paragraph"?(o.raw+=(o.raw.endsWith(`
+`)?"":`
+`)+r.raw,o.text+=`
+`+r.text,this.inlineQueue.pop(),this.inlineQueue.at(-1).src=o.text):t.push(r),n=i.length!==e.length,e=e.substring(r.raw.length);continue}if(r=this.tokenizer.text(e)){e=e.substring(r.raw.length);let o=t.at(-1);o?.type==="text"?(o.raw+=(o.raw.endsWith(`
+`)?"":`
+`)+r.raw,o.text+=`
+`+r.text,this.inlineQueue.pop(),this.inlineQueue.at(-1).src=o.text):t.push(r);continue}if(e){this.infiniteLoopError(e.charCodeAt(0));break}}return this.state.top=!0,t}inline(e,t=[]){return this.inlineQueue.push({src:e,tokens:t}),t}linkInText(e){if(!e.includes("["))return!1;let t=this.tokenizer.rules.inline.link;for(let n of e.matchAll(this.tokenizer.rules.inline.blockSkip))if(t.test(n[0])&&e.charAt(n.index-1)!=="!")return!0;for(let n of e.matchAll(this.tokenizer.rules.inline.reflinkSearch)){let s=n[0],r=s.lastIndexOf("[");if(!(s.charAt(0)==="!"||!Object.hasOwn(this.tokens.links,s.slice(r+1,-1)))&&!(r>1&&this.linkInText(s.slice(1,r-1))))return!0}return!1}inlineTokens(e,t=[]){this.tokenizer.lexer=this;let n=e;if(this.tokens.links&&e.includes("[")){let o=this.tokenizer.rules.inline.reflinkSearch,u=a=>{let p=a.lastIndexOf("[");if(!Object.hasOwn(this.tokens.links,a.slice(p+1,-1)))return a;if(p>1&&a.charAt(0)!=="!"){let c=a.slice(1,p-1);if(this.linkInText(c))return"["+c.replace(o,u)+"]["+"a".repeat(a.length-p-2)+"]"}return"["+"a".repeat(a.length-2)+"]"};n=n.replace(o,u)}n=n.replace(this.tokenizer.rules.inline.anyPunctuation,o=>"+".repeat(o.length)),n=n.replace(this.tokenizer.rules.inline.blockSkip,(o,u,a)=>{let p=a?a.length:0;return o.slice(0,p)+"["+"a".repeat(o.length-p-2)+"]"}),n=this.options.hooks?.emStrongMask?.call({lexer:this},n)??n;let s=!1,r="",i=1/0;for(;e;){if(e.length<i)i=e.length;else{this.infiniteLoopError(e.charCodeAt(0));break}s||(r=""),s=!1;let o;if(this.options.extensions?.inline?.some(a=>(o=a.call({lexer:this},e,t))?(e=e.substring(o.raw.length),t.push(o),!0):!1))continue;if(o=this.tokenizer.escape(e)){e=e.substring(o.raw.length),t.push(o);continue}if(o=this.tokenizer.tag(e)){e=e.substring(o.raw.length),t.push(o);continue}if(o=this.tokenizer.link(e)){e=e.substring(o.raw.length),t.push(o);continue}if(o=this.tokenizer.reflink(e,this.tokens.links)){e=e.substring(o.raw.length);let a=t.at(-1);o.type==="text"&&a?.type==="text"?(a.raw+=o.raw,a.text+=o.text):t.push(o);continue}if(o=this.tokenizer.emStrong(e,n,r)){e=e.substring(o.raw.length),t.push(o);continue}if(o=this.tokenizer.codespan(e)){e=e.substring(o.raw.length),t.push(o);continue}if(o=this.tokenizer.br(e)){e=e.substring(o.raw.length),t.push(o);continue}if(o=this.tokenizer.del(e,n,r)){e=e.substring(o.raw.length),t.push(o);continue}if(o=this.tokenizer.autolink(e)){e=e.substring(o.raw.length),t.push(o);continue}if(!this.state.inLink&&(o=this.tokenizer.url(e))){e=e.substring(o.raw.length),t.push(o);continue}let u=e;if(this.options.extensions?.startInline){let a=1/0,p=e.slice(1),c;this.options.extensions.startInline.forEach(h=>{c=h.call({lexer:this},p),typeof c=="number"&&c>=0&&(a=Math.min(a,c))}),a<1/0&&a>=0&&(u=e.substring(0,a+1))}if(o=this.tokenizer.inlineText(u)){e=e.substring(o.raw.length),o.raw.slice(-1)!=="_"&&(r=o.raw.slice(-1)),s=!0;let a=t.at(-1);a?.type==="text"?(a.raw+=o.raw,a.text+=o.text):t.push(o);continue}if(e){this.infiniteLoopError(e.charCodeAt(0));break}}return t}infiniteLoopError(e){let t="Infinite loop on byte: "+e;if(this.options.silent)console.error(t);else throw new Error(t)}};var y=class{options;parser;constructor(e){this.options=e||R}space(e){return""}code({text:e,lang:t,escaped:n}){let s=(t||"").match(m.notSpaceStart)?.[0],r=e.replace(m.endingNewline,"")+`
+`;return s?'<pre><code class="language-'+T(s)+'">'+(n?r:T(r,!0))+`</code></pre>
+`:"<pre><code>"+(n?r:T(r,!0))+`</code></pre>
+`}blockquote({tokens:e}){return`<blockquote>
+${this.parser.parse(e)}</blockquote>
+`}html({text:e}){return e}def(e){return""}heading({tokens:e,depth:t}){return`<h${t}>${this.parser.parseInline(e)}</h${t}>
+`}hr(e){return`<hr>
+`}list(e){let t=e.ordered,n=e.start,s="";for(let o=0;o<e.items.length;o++){let u=e.items[o];s+=this.listitem(u)}let r=t?"ol":"ul",i=t&&n!==1?' start="'+n+'"':"";return"<"+r+i+`>
+`+s+"</"+r+`>
+`}listitem(e){return`<li>${this.parser.parse(e.tokens)}</li>
+`}checkbox({checked:e}){return"<input "+(e?'checked="" ':"")+'disabled="" type="checkbox"> '}paragraph({tokens:e}){return`<p>${this.parser.parseInline(e)}</p>
+`}table(e){let t="",n="";for(let r=0;r<e.header.length;r++)n+=this.tablecell(e.header[r]);t+=this.tablerow({text:n});let s="";for(let r=0;r<e.rows.length;r++){let i=e.rows[r];n="";for(let o=0;o<i.length;o++)n+=this.tablecell(i[o]);s+=this.tablerow({text:n})}return s&&(s=`<tbody>${s}</tbody>`),`<table>
+<thead>
+`+t+`</thead>
+`+s+`</table>
+`}tablerow({text:e}){return`<tr>
+${e}</tr>
+`}tablecell(e){let t=this.parser.parseInline(e.tokens),n=e.header?"th":"td";return(e.align?`<${n} align="${e.align}">`:`<${n}>`)+t+`</${n}>
+`}strong({tokens:e}){return`<strong>${this.parser.parseInline(e)}</strong>`}em({tokens:e}){return`<em>${this.parser.parseInline(e)}</em>`}codespan({text:e}){return`<code>${T(e,!0)}</code>`}br(e){return"<br>"}del({tokens:e}){return`<del>${this.parser.parseInline(e)}</del>`}link({href:e,title:t,tokens:n}){let s=this.parser.parseInline(n),r=ee(e);if(r===null)return s;e=r;let i='<a href="'+e+'"';return t&&(i+=' title="'+T(t)+'"'),i+=">"+s+"</a>",i}image({href:e,title:t,text:n,tokens:s}){s&&(n=this.parser.parseInline(s,this.parser.textRenderer));let r=ee(e);if(r===null)return T(n);e=r;let i=`<img src="${e}" alt="${T(n)}"`;return t&&(i+=` title="${T(t)}"`),i+=">",i}text(e){return"tokens"in e&&e.tokens?this.parser.parseInline(e.tokens):"escaped"in e&&e.escaped?e.text:T(e.text)}};var _=class{strong({text:e}){return e}em({text:e}){return e}codespan({text:e}){return e}del({text:e}){return e}html({text:e}){return e}text({text:e}){return e}link({text:e}){return""+e}image({text:e}){return""+e}br(){return""}checkbox({raw:e}){return e}};var b=class l{options;renderer;textRenderer;constructor(e){this.options=e||R,this.options.renderer=this.options.renderer||new y,this.renderer=this.options.renderer,this.renderer.options=this.options,this.renderer.parser=this,this.textRenderer=new _}static parse(e,t){return new l(t).parse(e)}static parseInline(e,t){return new l(t).parseInline(e)}parse(e){this.renderer.parser=this;let t="";for(let n=0;n<e.length;n++){let s=e[n];if(this.options.extensions?.renderers?.[s.type]){let i=s,o=this.options.extensions.renderers[i.type].call({parser:this},i);if(o!==!1||!["space","hr","heading","code","table","blockquote","list","checkbox","html","def","paragraph","text"].includes(i.type)){t+=o||"";continue}}let r=s;switch(r.type){case"space":{t+=this.renderer.space(r);break}case"hr":{t+=this.renderer.hr(r);break}case"heading":{t+=this.renderer.heading(r);break}case"code":{t+=this.renderer.code(r);break}case"table":{t+=this.renderer.table(r);break}case"blockquote":{t+=this.renderer.blockquote(r);break}case"list":{t+=this.renderer.list(r);break}case"checkbox":{t+=this.renderer.checkbox(r);break}case"html":{t+=this.renderer.html(r);break}case"def":{t+=this.renderer.def(r);break}case"paragraph":{t+=this.renderer.paragraph(r);break}case"text":{t+=this.renderer.text(r);break}default:{let i='Token with "'+r.type+'" type was not found.';if(this.options.silent)return console.error(i),"";throw new Error(i)}}}return t}parseInline(e,t=this.renderer){this.renderer.parser=this;let n="";for(let s=0;s<e.length;s++){let r=e[s];if(this.options.extensions?.renderers?.[r.type]){let o=this.options.extensions.renderers[r.type].call({parser:this},r);if(o!==!1||!["escape","html","link","image","checkbox","strong","em","codespan","br","del","text"].includes(r.type)){n+=o||"";continue}}let i=r;switch(i.type){case"escape":{n+=t.text(i);break}case"html":{n+=t.html(i);break}case"link":{n+=t.link(i);break}case"image":{n+=t.image(i);break}case"checkbox":{n+=t.checkbox(i);break}case"strong":{n+=t.strong(i);break}case"em":{n+=t.em(i);break}case"codespan":{n+=t.codespan(i);break}case"br":{n+=t.br(i);break}case"del":{n+=t.del(i);break}case"text":{n+=t.text(i);break}default:{let o='Token with "'+i.type+'" type was not found.';if(this.options.silent)return console.error(o),"";throw new Error(o)}}}return n}};var P=class{options;block;constructor(e){this.options=e||R}static passThroughHooks=new Set(["preprocess","postprocess","processAllTokens","emStrongMask"]);static passThroughHooksRespectAsync=new Set(["preprocess","postprocess","processAllTokens"]);preprocess(e){return e}postprocess(e){return e}processAllTokens(e){return e}emStrongMask(e){return e}provideLexer(e=this.block){return e?x.lex:x.lexInline}provideParser(e=this.block){return e?b.parse:b.parseInline}};var D=class{defaults=z();options=this.setOptions;parse=this.parseMarkdown(!0);parseInline=this.parseMarkdown(!1);Parser=b;Renderer=y;TextRenderer=_;Lexer=x;Tokenizer=w;Hooks=P;constructor(...e){this.use(...e)}walkTokens(e,t){let n=[];for(let s of e)switch(n=n.concat(t.call(this,s)),s.type){case"table":{let r=s;for(let i of r.header)n=n.concat(this.walkTokens(i.tokens,t));for(let i of r.rows)for(let o of i)n=n.concat(this.walkTokens(o.tokens,t));break}case"list":{let r=s;n=n.concat(this.walkTokens(r.items,t));break}default:{let r=s;this.defaults.extensions?.childTokens?.[r.type]?this.defaults.extensions.childTokens[r.type].forEach(i=>{let o=r[i].flat(1/0);n=n.concat(this.walkTokens(o,t))}):r.tokens&&(n=n.concat(this.walkTokens(r.tokens,t)))}}return n}use(...e){let t=this.defaults.extensions||{renderers:{},childTokens:{}};return e.forEach(n=>{let s={...n};if(s.async=this.defaults.async||s.async||!1,n.extensions&&(n.extensions.forEach(r=>{if(!r.name)throw new Error("extension name required");if("renderer"in r){let i=t.renderers[r.name];i?t.renderers[r.name]=function(...o){let u=r.renderer.apply(this,o);return u===!1&&(u=i.apply(this,o)),u}:t.renderers[r.name]=r.renderer}if("tokenizer"in r){if(!r.level||r.level!=="block"&&r.level!=="inline")throw new Error("extension level must be 'block' or 'inline'");let i=t[r.level];i?i.unshift(r.tokenizer):t[r.level]=[r.tokenizer],r.start&&(r.level==="block"?t.startBlock?t.startBlock.push(r.start):t.startBlock=[r.start]:r.level==="inline"&&(t.startInline?t.startInline.push(r.start):t.startInline=[r.start]))}"childTokens"in r&&r.childTokens&&(t.childTokens[r.name]=r.childTokens)}),s.extensions=t),n.renderer){let r=this.defaults.renderer||new y(this.defaults);for(let i in n.renderer){if(!(i in r))throw new Error(`renderer '${i}' does not exist`);if(["options","parser"].includes(i))continue;let o=i,u=n.renderer[o],a=r[o];r[o]=(...p)=>{let c=u.apply(r,p);return c===!1&&(c=a.apply(r,p)),c||""}}s.renderer=r}if(n.tokenizer){let r=this.defaults.tokenizer||new w(this.defaults);for(let i in n.tokenizer){if(!(i in r))throw new Error(`tokenizer '${i}' does not exist`);if(["options","rules","lexer"].includes(i))continue;let o=i,u=n.tokenizer[o],a=r[o];r[o]=(...p)=>{let c=u.apply(r,p);return c===!1&&(c=a.apply(r,p)),c}}s.tokenizer=r}if(n.hooks){let r=this.defaults.hooks||new P;for(let i in n.hooks){if(!(i in r))throw new Error(`hook '${i}' does not exist`);if(["options","block"].includes(i))continue;let o=i,u=n.hooks[o],a=r[o];P.passThroughHooks.has(i)?r[o]=p=>{if(this.defaults.async&&P.passThroughHooksRespectAsync.has(i))return(async()=>{let h=await u.call(r,p);return a.call(r,h)})();let c=u.call(r,p);return a.call(r,c)}:r[o]=(...p)=>{if(this.defaults.async)return(async()=>{let h=await u.apply(r,p);return h===!1&&(h=await a.apply(r,p)),h})();let c=u.apply(r,p);return c===!1&&(c=a.apply(r,p)),c}}s.hooks=r}if(n.walkTokens){let r=this.defaults.walkTokens,i=n.walkTokens;s.walkTokens=function(o){let u=[];return u.push(i.call(this,o)),r&&(u=u.concat(r.call(this,o))),u}}this.defaults={...this.defaults,...s}}),this}setOptions(e){return this.defaults={...this.defaults,...e},this}lexer(e,t){return x.lex(e,t??this.defaults)}parser(e,t){return b.parse(e,t??this.defaults)}parseMarkdown(e){return(n,s)=>{let r={...s},i={...this.defaults,...r},o=this.onError(!!i.silent,!!i.async);if(this.defaults.async===!0&&r.async===!1)return o(new Error("marked(): The async option was set to true by an extension. Remove async: false from the parse options object to return a Promise."));if(typeof n>"u"||n===null)return o(new Error("marked(): input parameter is undefined or null"));if(typeof n!="string")return o(new Error("marked(): input parameter is of type "+Object.prototype.toString.call(n)+", string expected"));if(i.hooks&&(i.hooks.options=i,i.hooks.block=e),i.async)return(async()=>{let u=i.hooks?await i.hooks.preprocess(n):n,p=await(i.hooks?await i.hooks.provideLexer(e):e?x.lex:x.lexInline)(u,i),c=i.hooks?await i.hooks.processAllTokens(p):p;i.walkTokens&&await Promise.all(this.walkTokens(c,i.walkTokens));let d=await(i.hooks?await i.hooks.provideParser(e):e?b.parse:b.parseInline)(c,i);return i.hooks?await i.hooks.postprocess(d):d})().catch(o);try{i.hooks&&(n=i.hooks.preprocess(n));let a=(i.hooks?i.hooks.provideLexer(e):e?x.lex:x.lexInline)(n,i);i.hooks&&(a=i.hooks.processAllTokens(a)),i.walkTokens&&this.walkTokens(a,i.walkTokens);let c=(i.hooks?i.hooks.provideParser(e):e?b.parse:b.parseInline)(a,i);return i.hooks&&(c=i.hooks.postprocess(c)),c}catch(u){return o(u)}}}onError(e,t){return n=>{if(n.message+=`
+Please report this to https://github.com/markedjs/marked.`,e){let s="<p>An error occurred:</p><pre>"+T(n.message+"",!0)+"</pre>";return t?Promise.resolve(s):s}if(t)return Promise.reject(n);throw n}}};var A=new D;function g(l,e){return A.parse(l,e)}g.options=g.setOptions=function(l){return A.setOptions(l),g.defaults=A.defaults,F(g.defaults),g};g.getDefaults=z;g.defaults=R;function Re(...l){return A.use(...l),g.defaults=A.defaults,F(g.defaults),g}g.use=Re;g.walkTokens=function(l,e){return A.walkTokens(l,e)};g.parseInline=A.parseInline;g.Parser=b;g.parser=b.parse;g.Renderer=y;g.TextRenderer=_;g.Lexer=x;g.lexer=x.lex;g.Tokenizer=w;g.Hooks=P;g.parse=g;var Tt=g.options,wt=g.setOptions,yt=g.walkTokens,Pt=g.parseInline,St=g,_t=b.parse,$t=x.lex;
+
+if(__exports != exports)module.exports = exports;return module.exports}));
+//# sourceMappingURL=marked.umd.js.map
+
+</script>
+<script>
+"use strict";
+
+const Vault = (() => {
+  const storageKey = "typeset-vault-v1";
+  const extension = /\.(?:md|markdown|mdown|mkd|mkdn|txt)$/i;
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+  const key = (value) => value.normalize("NFC").toLowerCase();
+  const stem = (value) => value.replace(extension, "");
+  const title = (path) => stem(path.split("/").at(-1));
+  const folder = (path) => path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
+
+  function pathFor(value, isFolder = false) {
+    const parts = value.trim().normalize("NFC").replaceAll("\\", "/").split("/");
+    if (parts.some((part) => !part || part !== part.trim() || part.length > 150 || /[<>:"|?*\u0000-\u001f]|[. ]$/.test(part) || /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part))) {
+      throw new Error("Enter a valid name. Separate folders with a slash.");
+    }
+    let path = parts.join("/");
+    if (!isFolder && !extension.test(path)) path += ".md";
+    if (path.length > 600) throw new Error("The path is too long.");
+    return path;
+  }
+
+  function createNote(path, body = "") {
+    const id = crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    return { id, path, body, updated: Date.now(), pinned: false, trashed: false };
+  }
+
+  function sortNotes(a, b) { return collator.compare(a.path, b.path); }
+
+  function seed() {
+    const notes = [
+      createNote("Start here.md", "This is your space to write, connect, and find your Markdown notes. Everything in this vault is stored on this device.\n\n## Get organized\n\n- Create notes and folders as your ideas grow.\n- Connect a thought to another note with `[[Note title]]`. Try [[Projects/Field notes]].\n- Use **Find a note** to search titles and text, or select a tag in the sidebar.\n\n## Make it yours\n\nOpen **Vault options** to import an existing Markdown folder. Export a ZIP to back up your notes as plain files.\n\nFor a syntax refresher, open [[Resources/Markdown basics]].\n\n#getting-started\n"),
+      createNote("Projects/Field notes.md", "## Observations\n\n- [ ] Capture an idea worth exploring\n- [ ] Link it to a related note\n\n## Related notes\n\n[[Start here]]\n\n#projects\n"),
+      createNote("Resources/Markdown basics.md", "## Formatting\n\nUse `**bold**`, `*italic*`, and backticks for `inline code`.\n\n## Links\n\nLink a note with `[[Note title]]` or show a custom label with `[[Note title|label]]`. Use a folder path when two notes share a title.\n\n[[Start here]]\n\n#reference\n"),
+    ];
+    return { notes, folders: [], selected: notes[0].id, revision: 0 };
+  }
+
+  function activeNotes(state) { return state.notes.filter((note) => !note.trashed); }
+
+  function hasPath(state, path, except = "") {
+    return state.notes.some((note) => !note.trashed && note.id !== except && key(note.path) === key(path));
+  }
+
+  function uniquePath(state, path) {
+    if (!hasPath(state, path)) return path;
+    const root = stem(path);
+    const suffix = path.slice(root.length);
+    let number = 2;
+    while (hasPath(state, `${root} (${number})${suffix}`)) number += 1;
+    return `${root} (${number})${suffix}`;
+  }
+
+  function relativePath(base, path) {
+    const parts = base ? base.split("/") : [];
+    for (const part of path.split("/")) {
+      if (part === "..") parts.pop();
+      else if (part && part !== ".") parts.push(part);
+    }
+    return parts.join("/");
+  }
+
+  function resolve(notes, target, origin = "", isMarkdownLink = false) {
+    if (!target) return null;
+    const comparable = (value) => key(stem(value));
+    const normalized = target.replaceAll("\\", "/").trim();
+    const local = comparable(relativePath(folder(origin), normalized));
+    const direct = comparable(relativePath("", normalized));
+    if (!normalized.startsWith("/")) {
+      const nearby = notes.find((note) => comparable(note.path) === local);
+      if (nearby) return nearby;
+    }
+    const exact = notes.find((note) => comparable(note.path) === direct);
+    if (exact) return exact;
+    if (normalized.includes("/") || isMarkdownLink) return null;
+    const matching = notes.filter((note) => key(title(note.path)) === key(stem(normalized)));
+    return matching.length === 1 ? matching[0] : null;
+  }
+
+  function referenceFrom(origin, destination) {
+    const from = folder(origin).split("/").filter(Boolean);
+    const to = destination.split("/");
+    let common = 0;
+    while (common < from.length && key(from[common]) === key(to[common])) common += 1;
+    const parent = "../".repeat(from.length - common);
+    return `${parent || "./"}${to.slice(common).join("/")}`;
+  }
+
+  function dateKey(date = new Date()) {
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+  }
+
+  function indexedVault() {
+    return new Promise((resolveDb, reject) => {
+      if (!globalThis.indexedDB) { reject(new Error("IndexedDB is unavailable.")); return; }
+      const request = indexedDB.open(storageKey, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("vault");
+      request.onsuccess = () => resolveDb(request.result);
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error("The vault is open in another browser context."));
+    });
+  }
+
+  function storageConflict() { return new Error("This vault changed in another tab. Export your changes before reopening it."); }
+
+  async function store() {
+    let db;
+    let stored;
+    try {
+      db = await indexedVault();
+      stored = await new Promise((resolveState, reject) => {
+        const request = db.transaction("vault").objectStore("vault").get("current");
+        request.onsuccess = () => resolveState(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    } catch {
+      db?.close();
+      db = null;
+      try {
+        stored = JSON.parse(localStorage.getItem(storageKey) || "null");
+        localStorage.setItem(`${storageKey}-check`, "1");
+        localStorage.removeItem(`${storageKey}-check`);
+      } catch {
+        return { state: stored || seed(), durable: false, save: async () => {} };
+      }
+      return {
+        state: stored || seed(), durable: true,
+        async save(value, expected) {
+          const current = JSON.parse(localStorage.getItem(storageKey) || "null");
+          if ((current?.revision || 0) !== expected) throw storageConflict();
+          localStorage.setItem(storageKey, JSON.stringify(value));
+        },
+      };
+    }
+
+    return {
+      state: stored || seed(), durable: true,
+      save(value, expected) {
+        return new Promise((done, reject) => {
+          const transaction = db.transaction("vault", "readwrite");
+          const table = transaction.objectStore("vault");
+          const read = table.get("current");
+          let conflict = false;
+          read.onsuccess = () => {
+            if ((read.result?.revision || 0) !== expected) {
+              conflict = true;
+              transaction.abort();
+            } else table.put(value, "current");
+          };
+          transaction.oncomplete = done;
+          transaction.onabort = () => reject(conflict ? storageConflict() : transaction.error || new Error("Storage could not save the vault."));
+          transaction.onerror = () => reject(transaction.error);
+        });
+      },
+    };
+  }
+
+  const crcTable = Uint32Array.from({ length: 256 }, (_, index) => {
+    let crc = index;
+    for (let bit = 0; bit < 8; bit += 1) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    return crc;
+  });
+
+  function checksum(bytes) {
+    let crc = 0xffffffff;
+    for (const byte of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function zip(state) {
+    const entries = [
+      ...state.folders.map((path) => ({ path: `${path}/`, body: "" })),
+      ...activeNotes(state).sort(sortNotes),
+    ];
+    if (entries.length > 65535) throw new Error("The vault has too many files for one ZIP.");
+    const encoder = new TextEncoder();
+    const files = [];
+    const directory = [];
+    let offset = 0;
+    let centralSize = 0;
+    for (const note of entries) {
+      const name = encoder.encode(note.path);
+      const data = encoder.encode(note.body);
+      const crc = checksum(data);
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(6, 0x800, true);
+      local.setUint16(12, 33, true);
+      local.setUint32(14, crc, true);
+      local.setUint32(18, data.length, true);
+      local.setUint32(22, data.length, true);
+      local.setUint16(26, name.length, true);
+      files.push(local.buffer, name, data);
+
+      const central = new DataView(new ArrayBuffer(46));
+      central.setUint32(0, 0x02014b50, true);
+      central.setUint16(4, 20, true);
+      central.setUint16(6, 20, true);
+      central.setUint16(8, 0x800, true);
+      central.setUint16(14, 33, true);
+      central.setUint32(16, crc, true);
+      central.setUint32(20, data.length, true);
+      central.setUint32(24, data.length, true);
+      central.setUint16(28, name.length, true);
+      if (note.path.endsWith("/")) central.setUint32(38, 16, true);
+      central.setUint32(42, offset, true);
+      directory.push(central.buffer, name);
+      offset += 30 + name.length + data.length;
+      centralSize += 46 + name.length;
+      if (offset + centralSize > 0xffffffff) throw new Error("The vault is too large for one ZIP.");
+    }
+
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, entries.length, true);
+    end.setUint16(10, entries.length, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+    return new Blob([...files, ...directory, end.buffer], { type: "application/zip" });
+  }
+
+  return { extension, key, title, folder, pathFor, createNote, sortNotes, activeNotes, hasPath, uniquePath, resolve, referenceFrom, dateKey, store, zip };
+})();
+
+</script>
+<script>
+"use strict";
+
+const Markdown = (() => {
+  const safeTags = new Set("a blockquote br code del em h1 h2 h3 h4 h5 h6 hr input li ol p pre strong table tbody td th thead tr ul".split(" "));
+  const escape = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  const slug = (text) => text.toLowerCase().trim().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s+/g, "-") || "section";
+  const wikiPattern = /^\[\[([^\]\n]+)\]\]/;
+
+  function wikiLink(text) {
+    const [reference, ...aliases] = text.split("|");
+    const hash = reference.indexOf("#");
+    const target = (hash < 0 ? reference : reference.slice(0, hash)).trim();
+    const heading = hash < 0 ? "" : reference.slice(hash + 1).trim();
+    return { target, heading, label: aliases.join("|").trim() || target || heading };
+  }
+
+  const parser = new marked.Marked({
+    gfm: true,
+    renderer: { html: ({ text }) => escape(text) },
+    extensions: [{
+      name: "wikilink", level: "inline",
+      start(source) { return source.indexOf("[["); },
+      tokenizer(source) {
+        const match = wikiPattern.exec(source);
+        if (match) return { type: "wikilink", raw: match[0], value: match[1] };
+      },
+      renderer(token) {
+        return `<a data-wiki="${escape(token.value)}">${escape(wikiLink(token.value).label)}</a>`;
+      },
+    }],
+  });
+
+  function content(body) {
+    const match = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(body);
+    return match ? { metadata: match[1], markdown: body.slice(match[0].length) } : { metadata: "", markdown: body };
+  }
+
+  function externalUrl(href) {
+    try {
+      const url = new URL(href);
+      return ["http:", "https:", "mailto:"].includes(url.protocol) ? url.href : "";
+    } catch { return ""; }
+  }
+
+  function decode(text) {
+    try { return decodeURIComponent(text); } catch { return text; }
+  }
+
+  function localLink(href) {
+    if (!href || /^(?:[\w+.-]+:|\/\/)/.test(href)) return null;
+    const [path, ...fragment] = href.split("#");
+    const target = decode(path);
+    if (target && !Vault.extension.test(target)) return null;
+    return { target, heading: decode(fragment.join("#")) };
+  }
+
+  function inspect(body) {
+    const { metadata, markdown } = content(body);
+    const tags = new Set();
+    const yamlTags = /^tags[ \t]*:[ \t]*(.*(?:\r?\n[ \t]+-[ \t]+[^\r\n]*)*)/im.exec(metadata)?.[1] || "";
+    for (const tag of yamlTags.replace(/[\[\]"']/g, "").split(/,|\r?\n[ \t]+-[ \t]+/)) {
+      const name = tag.trim().replace(/^#/, "");
+      if (/^[\p{L}\p{N}_/-]+$/u.test(name)) tags.add(Vault.key(name));
+    }
+    const links = [];
+    const tagPattern = /(?:^|\s)#([\p{L}\p{N}_/-]*[\p{L}_][\p{L}\p{N}_/-]*)/gu;
+    try {
+      parser.walkTokens(parser.lexer(markdown), (token) => {
+        if (token.type === "wikilink") links.push({ ...wikiLink(token.value), wiki: true });
+        if (token.type === "link") {
+          const link = localLink(token.href);
+          if (link?.target) links.push({ ...link, wiki: false });
+        }
+        if (token.type === "text" && !token.tokens) {
+          for (const match of token.text.matchAll(tagPattern)) tags.add(Vault.key(match[1]));
+        }
+      });
+    } catch { /* A note with incomplete Markdown remains editable. */ }
+    return { links, tags: [...tags] };
+  }
+
+  function rewriteWiki(body, updateTarget) {
+    let fence;
+    const { markdown } = content(body);
+    const prefix = body.slice(0, body.length - markdown.length);
+    return prefix + markdown.split("\n").map((line) => {
+      const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+      if (marker) {
+        if (!fence) fence = marker[1];
+        else if (marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) fence = null;
+        return line;
+      }
+      if (fence || /^(?: {4}|\t)/.test(line)) return line;
+      return line.replace(/(`+)(.*?)\1|\\\[|\[\[([^\]\n]+)\]\]/g, (raw, ticks, code, value) => {
+        if (!value) return raw;
+        const link = wikiLink(value);
+        const destination = link.target && updateTarget(link.target);
+        if (!destination) return raw;
+        const alias = value.includes("|") ? value.slice(value.indexOf("|")) : "";
+        return `[[${destination}${link.heading ? `#${link.heading}` : ""}${alias}]]`;
+      });
+    }).join("\n");
+  }
+
+  function render(body, resolveNote) {
+    const headingIds = new Set();
+    const outline = [];
+    const template = document.createElement("template");
+    template.innerHTML = parser.parse(content(body).markdown);
+
+    function setLink(element, link, wiki) {
+      if (!link.target) {
+        if (link.heading) element.href = `#note-${encodeURIComponent(slug(link.heading))}`;
+        return;
+      }
+      const note = resolveNote(link.target, !wiki);
+      if (!note && !wiki) return;
+      element.href = "#note";
+      if (note) element.dataset.linkNote = note.id;
+      else { element.dataset.newLink = link.target; element.classList.add("missing-link"); }
+      if (link.heading) element.dataset.linkHeading = link.heading;
+    }
+
+    function copy(node) {
+      if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.data);
+      if (node.nodeType !== Node.ELEMENT_NODE) return document.createDocumentFragment();
+      const tag = node.localName;
+      if (tag === "img") {
+        const text = node.getAttribute("alt") || "Open image";
+        const url = externalUrl(node.getAttribute("src") || "");
+        if (!/^https?:/.test(url)) return document.createTextNode(text);
+        const anchor = document.createElement("a");
+        anchor.textContent = text;
+        anchor.href = url;
+        anchor.rel = "noopener noreferrer";
+        anchor.target = "_blank";
+        return anchor;
+      }
+      if (!safeTags.has(tag)) return document.createTextNode(node.textContent);
+      const element = document.createElement(tag);
+
+      if (tag === "input") {
+        if (node.getAttribute("type") !== "checkbox") return document.createDocumentFragment();
+        element.type = "checkbox";
+        element.checked = node.hasAttribute("checked");
+        element.disabled = true;
+        element.setAttribute("aria-label", element.checked ? "Complete" : "Incomplete");
+        return element;
+      }
+      if (tag === "a") {
+        const href = node.getAttribute("href") || "";
+        const wiki = node.getAttribute("data-wiki");
+        const relative = localLink(href);
+        const external = externalUrl(href);
+        if (wiki != null) setLink(element, wikiLink(wiki), true);
+        else if (relative) setLink(element, relative, false);
+        else if (external) {
+          element.href = external;
+          element.rel = "noopener noreferrer";
+          element.target = "_blank";
+        }
+      }
+      if (/^h[1-6]$/.test(tag)) {
+        const base = slug(node.textContent);
+        let id = base;
+        for (let suffix = 1; headingIds.has(id); suffix += 1) id = `${base}-${suffix}`;
+        headingIds.add(id);
+        element.id = `note-${id}`;
+        outline.push({ id: element.id, text: node.textContent, level: Number(tag[1]) });
+      }
+      if (tag === "ol" && /^-?\d+$/.test(node.getAttribute("start") || "")) element.start = Number(node.getAttribute("start"));
+      if (tag === "td" || tag === "th") {
+        const alignment = node.getAttribute("align");
+        if (["left", "center", "right"].includes(alignment)) element.dataset.align = alignment;
+      }
+      for (const child of node.childNodes) element.append(copy(child));
+      if (tag === "li" && element.querySelector(":scope > input, :scope > p > input")) element.classList.add("task");
+      if (tag !== "table") return element;
+      const wrapper = document.createElement("div");
+      wrapper.className = "table-scroll";
+      wrapper.append(element);
+      return wrapper;
+    }
+
+    const fragment = document.createDocumentFragment();
+    for (const child of template.content.childNodes) fragment.append(copy(child));
+    return { fragment, outline };
+  }
+
+  return { inspect, render, rewriteWiki, slug };
+})();
+
+</script>
+<script>
+"use strict";
+
+const get = (id) => document.getElementById(id);
+const compact = matchMedia("(max-width: 47.999rem)");
+const wide = matchMedia("(min-width: 70rem)");
+const editor = get("editor");
+const rendered = get("rendered");
+const searchDialog = get("search-dialog");
+const pathDialog = get("path-dialog");
+const optionsDialog = get("options-dialog");
+const trashDialog = get("trash-dialog");
+const collapse = new Set();
+const indexes = new Map();
+
+let storage;
+let state;
+let current = null;
+let mode = "read";
+let filter = "";
+let detailsOpen = wide.matches;
+let pendingSave = false;
+let saving = false;
+let saveError = false;
+let pathOperation;
+let indexTimer;
+
+function setNotice(message = "") { get("notice").textContent = message; }
+
+function setSaveStatus(message, error = false) {
+  const output = get("save-status");
+  if (output.textContent !== message) output.textContent = message;
+  output.parentElement.dataset.error = error;
+}
+
+async function drainSaves() {
+  if (saving || !storage?.durable) return;
+  saving = true;
+  try {
+    while (pendingSave) {
+      pendingSave = false;
+      const expected = state.revision;
+      const snapshot = { ...state, revision: expected + 1, folders: [...state.folders], notes: state.notes.map((note) => ({ ...note })) };
+      await storage.save(snapshot, expected);
+      state.revision = snapshot.revision;
+    }
+    saveError = false;
+    setSaveStatus("Saved on this device");
+  } catch (error) {
+    saveError = true;
+    setSaveStatus("Changes are unsaved", true);
+    setNotice(error?.message || "The browser could not save the vault. Export a backup to keep your changes.");
+  } finally {
+    saving = false;
+  }
+}
+
+function save() {
+  if (!storage.durable) {
+    setSaveStatus("Session only · export to save", true);
+    return;
+  }
+  pendingSave = true;
+  setSaveStatus("Saving…");
+  void drainSaves();
+}
+
+function node(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
+function button(className, text, onClick) {
+  const element = node("button", className, text);
+  element.type = "button";
+  element.addEventListener("click", onClick);
+  return element;
+}
+
+function noteIcon() {
+  const element = node("span", "icon icon-file");
+  element.setAttribute("aria-hidden", "true");
+  return element;
+}
+
+function meta(note) {
+  let cached = indexes.get(note.id);
+  if (!cached || cached.body !== note.body) {
+    cached = { body: note.body, ...Markdown.inspect(note.body) };
+    indexes.set(note.id, cached);
+  }
+  return cached;
+}
+
+function setFiles(open) {
+  document.body.classList.toggle("files-open", open && compact.matches);
+  get("toggle-files").setAttribute("aria-expanded", String(open && compact.matches));
+}
+
+function syncDetails() {
+  document.body.classList.toggle("details-open", detailsOpen && Boolean(current));
+  get("toggle-details").setAttribute("aria-expanded", String(detailsOpen && Boolean(current)));
+}
+
+function rowFor(note) {
+  const row = button("file-row", undefined, () => openNote(note.id));
+  row.title = note.path;
+  row.append(noteIcon(), node("span", "file-title", Vault.title(note.path)));
+  if (note.pinned) {
+    const pin = node("span", "pin-mark");
+    pin.setAttribute("aria-label", "Pinned");
+    row.append(pin);
+  }
+  if (note.id === current?.id) row.setAttribute("aria-current", "page");
+  return row;
+}
+
+function drawFiles() {
+  const files = get("file-tree");
+  const all = Vault.activeNotes(state);
+  const notes = all.filter((note) => filter === "pinned" ? note.pinned : !filter || meta(note).tags.includes(filter.slice(1)));
+  const root = { dirs: new Map(), notes: [] };
+
+  function branch(path) {
+    let level = root;
+    let fullPath = "";
+    for (const name of path.split("/").filter(Boolean)) {
+      fullPath = fullPath ? `${fullPath}/${name}` : name;
+      if (!level.dirs.has(name)) level.dirs.set(name, { name, path: fullPath, dirs: new Map(), notes: [] });
+      level = level.dirs.get(name);
+    }
+    return level;
+  }
+
+  for (const note of notes.sort(Vault.sortNotes)) branch(Vault.folder(note.path)).notes.push(note);
+  if (!filter) for (const path of state.folders) branch(path);
+
+  function tree(level, container) {
+    for (const note of level.notes) container.append(rowFor(note));
+    const directories = [...level.dirs.values()].sort((a, b) => a.name.localeCompare(b.name));
+    for (const dir of directories) {
+      const details = node("details", "folder-branch");
+      const summary = node("summary", "folder-row");
+      const symbol = node("span", "icon icon-folder");
+      symbol.setAttribute("aria-hidden", "true");
+      summary.append(symbol, node("span", "file-title", dir.name));
+      details.open = !collapse.has(dir.path);
+      details.addEventListener("toggle", () => details.open ? collapse.delete(dir.path) : collapse.add(dir.path));
+      const contents = node("div", "folder-items");
+      tree(dir, contents);
+      details.append(summary, contents);
+      container.append(details);
+    }
+  }
+
+  const scroll = files.scrollTop;
+  files.replaceChildren();
+  tree(root, files);
+  if (!files.childElementCount) files.append(node("p", "quiet sidebar-empty", filter === "pinned" ? "Pin a note from its note menu." : "No notes here yet."));
+  files.scrollTop = scroll;
+  get("all-notes").setAttribute("aria-pressed", String(!filter));
+  get("pinned").setAttribute("aria-pressed", String(filter === "pinned"));
+
+  const tags = [...new Set(all.flatMap((note) => meta(note).tags))].sort();
+  get("tags-area").hidden = !tags.length;
+  get("tags").replaceChildren(...tags.map((tag) => {
+    const chip = button("tag", `#${tag}`, () => setFilter(filter === `#${tag}` ? "" : `#${tag}`));
+    chip.setAttribute("aria-pressed", String(filter === `#${tag}`));
+    return chip;
+  }));
+}
+
+function setFilter(value) { filter = value; drawFiles(); }
+
+function drawContext(outline = []) {
+  const outlineList = get("outline");
+  const backlinks = get("backlinks");
+  outlineList.replaceChildren();
+  backlinks.replaceChildren();
+  if (!current) return;
+  if (mode === "write") outlineList.append(node("p", "quiet", "Switch to Read to jump to a heading."));
+  else if (!outline.length) outlineList.append(node("p", "quiet", "No headings in this note."));
+  else {
+    const level = Math.min(...outline.map((item) => item.level));
+    for (const heading of outline) {
+      const target = button("outline-row", heading.text, () => jumpTo(heading.id));
+      target.style.setProperty("--indent", Math.min(heading.level - level, 4));
+      outlineList.append(target);
+    }
+  }
+
+  const all = Vault.activeNotes(state);
+  const linked = all.filter((note) => note.id !== current.id && meta(note).links.some((link) => Vault.resolve(all, link.target, note.path, !link.wiki)?.id === current.id));
+  if (!linked.length) backlinks.append(node("p", "quiet", "No notes link here yet."));
+  for (const note of linked.sort(Vault.sortNotes)) {
+    const target = button("backlink", undefined, () => openNote(note.id));
+    target.append(node("strong", "", Vault.title(note.path)), node("small", "", note.path));
+    backlinks.append(target);
+  }
+}
+
+function drawDocument() {
+  if (!current) return;
+  try {
+    const all = Vault.activeNotes(state);
+    const result = Markdown.render(current.body, (target, relative) => Vault.resolve(all, target, current.path, relative));
+    rendered.replaceChildren(result.fragment);
+    if (!rendered.textContent.trim() && !rendered.children.length) rendered.append(node("p", "quiet", "This note is empty."));
+    drawContext(result.outline);
+  } catch {
+    rendered.textContent = "This Markdown could not be rendered. It is still available in Write mode.";
+    drawContext();
+  }
+}
+
+function updateWordCount() {
+  const count = current?.body.match(/[\p{L}\p{N}][\p{L}\p{N}'’_-]*/gu)?.length || 0;
+  get("word-count").textContent = current ? `${count} ${count === 1 ? "word" : "words"}` : "";
+}
+
+function setMode(value, focus = false) {
+  mode = value;
+  editor.hidden = value !== "write";
+  rendered.hidden = value !== "read";
+  get("read-mode").setAttribute("aria-pressed", String(value === "read"));
+  get("write-mode").setAttribute("aria-pressed", String(value === "write"));
+  if (value === "read") drawDocument();
+  else drawContext();
+  if (focus && value === "write") editor.focus();
+}
+
+function jumpTo(id) {
+  get(id)?.scrollIntoView({ block: "start" });
+  if (!wide.matches) { detailsOpen = false; syncDetails(); }
+}
+
+function openNote(id, { view, heading, persist = true } = {}) {
+  current = Vault.activeNotes(state).find((note) => note.id === id) || null;
+  const changed = state.selected !== (current?.id || null);
+  state.selected = current?.id || null;
+  get("note-empty").hidden = Boolean(current);
+  get("note-document").hidden = !current;
+  get("note-actions").hidden = !current;
+  const breadcrumb = get("breadcrumb");
+  breadcrumb.textContent = current?.path || "";
+  breadcrumb.title = current?.path || "";
+  get("note-title").textContent = current ? Vault.title(current.path) : "";
+  if (current) {
+    for (let path = Vault.folder(current.path); path; path = Vault.folder(path)) collapse.delete(path);
+    if (editor.value !== current.body) editor.value = current.body;
+    setMode(view || mode);
+  } else drawContext();
+  get("note-scroll").scrollTop = 0;
+  updateWordCount();
+  syncDetails();
+  drawFiles();
+  setFiles(false);
+  if (!saveError) setNotice();
+  if (persist && changed) save();
+  if (heading) jumpTo(`note-${Markdown.slug(heading)}`);
+}
+
+function dialogOpen(dialog, focus) {
+  for (const other of document.querySelectorAll("dialog[open]")) if (other !== dialog) other.close();
+  if (!dialog.open) dialog.showModal();
+  focus?.focus();
+}
+
+function showPath(title, label, initial, action, operation) {
+  get("path-title").textContent = title;
+  get("path-label").textContent = label;
+  get("path-input").value = initial;
+  get("path-submit").textContent = action;
+  get("path-error").textContent = "";
+  pathOperation = operation;
+  dialogOpen(pathDialog, get("path-input"));
+  const end = initial.length;
+  get("path-input").setSelectionRange(end, end);
+}
+
+function checkPath(path, isFolder = false, except = "") {
+  const paths = Vault.activeNotes(state).filter((note) => note.id !== except).map((note) => Vault.key(note.path));
+  const folders = state.folders.map(Vault.key);
+  const normalized = Vault.key(path);
+  if (paths.includes(normalized) || paths.some((file) => normalized.startsWith(`${file}/`))) throw new Error("A note already uses this path.");
+  if (!isFolder && (folders.includes(normalized) || [...folders, ...paths].some((other) => other.startsWith(`${normalized}/`)))) {
+    throw new Error("A folder already uses this path.");
+  }
+  if (isFolder && folders.includes(normalized)) throw new Error("This folder already exists.");
+}
+
+function create(path, body) {
+  checkPath(path);
+  const note = Vault.createNote(path, body);
+  state.notes.push(note);
+  filter = "";
+  openNote(note.id, { view: "write", persist: false });
+  save();
+  editor.focus();
+}
+
+function newNote(initial) {
+  const folder = current && Vault.folder(current.path);
+  showPath("New note", "Note name or path", initial ?? (folder ? `${folder}/` : ""), "Create note", (value) => create(Vault.pathFor(value), ""));
+}
+
+function newFolder() {
+  showPath("New folder", "Folder name or path", "", "Create folder", (value) => {
+    const path = Vault.pathFor(value, true);
+    checkPath(path, true);
+    state.folders.push(path);
+    filter = "";
+    drawFiles();
+    save();
+  });
+}
+
+function rename(note) {
+  showPath("Rename or move note", "Note path", note.path, "Save path", (value) => {
+    const path = Vault.pathFor(value);
+    checkPath(path, false, note.id);
+    const previous = Vault.activeNotes(state).map((item) => ({ ...item }));
+    const next = previous.map((item) => item.id === note.id ? { ...item, path } : item);
+    for (const item of Vault.activeNotes(state)) {
+      const origin = item.id === note.id ? path : item.path;
+      const updated = Markdown.rewriteWiki(item.body, (target) => {
+        const oldTarget = Vault.resolve(previous, target, item.path);
+        if (!oldTarget || Vault.resolve(next, target, origin)?.id === oldTarget.id) return null;
+        const destination = oldTarget.id === note.id ? path : oldTarget.path;
+        return Vault.referenceFrom(origin, destination).replace(Vault.extension, "");
+      });
+      if (updated !== item.body) { item.body = updated; item.updated = Date.now(); }
+    }
+    note.path = path;
+    note.updated = Date.now();
+    openNote(note.id, { persist: false });
+    save();
+  });
+}
+
+function dailyNote() {
+  const today = Vault.dateKey();
+  const path = `Daily/${today}.md`;
+  const note = Vault.activeNotes(state).find((item) => Vault.key(item.path) === Vault.key(path));
+  if (note) { openNote(note.id, { view: "write" }); editor.focus(); return; }
+  try { create(path, "## Notes\n\n\n## Tasks\n\n- [ ] \n"); }
+  catch (error) { setNotice(error.message); }
+}
+
+function openSearch(value = "") {
+  get("search-query").value = value;
+  drawSearch();
+  dialogOpen(searchDialog, get("search-query"));
+}
+
+function drawSearch() {
+  const query = Vault.key(get("search-query").value.trim());
+  const words = query.split(/\s+/).filter(Boolean);
+  const matches = Vault.activeNotes(state).flatMap((note) => {
+    const path = Vault.key(note.path);
+    const body = Vault.key(note.body);
+    const title = Vault.key(Vault.title(note.path));
+    if (!words.every((word) => word.startsWith("#") ? meta(note).tags.some((tag) => tag.includes(word.slice(1))) : path.includes(word) || body.includes(word))) return [];
+    const score = query && title === query ? 3 : query && title.startsWith(query) ? 2 : query && path.includes(query) ? 1 : 0;
+    const excerpt = note.body.split(/\r?\n/).find((line) => words.some((word) => Vault.key(line).includes(word)))?.trim().slice(0, 120) || "";
+    return [{ note, score, excerpt }];
+  }).sort((a, b) => b.score - a.score || b.note.updated - a.note.updated);
+
+  const resultList = get("search-results");
+  resultList.replaceChildren(...matches.slice(0, 80).map(({ note, excerpt }) => {
+    const result = button("result", undefined, () => { searchDialog.close(); openNote(note.id, { view: "read" }); });
+    result.append(node("strong", "", Vault.title(note.path)), node("small", "", note.path));
+    if (excerpt) result.append(node("small", "excerpt", excerpt));
+    return result;
+  }));
+  if (!matches.length) resultList.append(node("p", "quiet", "No matching notes."));
+}
+
+function showOptions(title, entries) {
+  get("options-title").textContent = title;
+  get("option-list").replaceChildren(...entries.map(([label, action]) => button("option", label, () => {
+    optionsDialog.close();
+    action();
+  })));
+  dialogOpen(optionsDialog, get("option-list").querySelector("button"));
+}
+
+function download(name, blob) {
+  const url = URL.createObjectURL(blob);
+  const anchor = node("a");
+  anchor.href = url;
+  anchor.download = name;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+function moveToTrash(note) {
+  note.trashed = true;
+  indexes.delete(note.id);
+  openNote(Vault.activeNotes(state)[0]?.id, { persist: false });
+  save();
+  setNotice("Note moved to Trash.");
+}
+
+function showTrash() {
+  const items = state.notes.filter((note) => note.trashed).sort(Vault.sortNotes);
+  const list = get("trash-list");
+  list.replaceChildren(...items.map((note) => {
+    const row = node("div", "trash-row");
+    row.append(node("span", "", note.path), button("button small secondary", "Restore", () => {
+      try {
+        const path = Vault.uniquePath(state, note.path);
+        checkPath(path);
+        note.path = path;
+        note.trashed = false;
+        trashDialog.close();
+        openNote(note.id, { view: "read", persist: false });
+        save();
+        setNotice("Note restored.");
+      } catch (error) { trashDialog.close(); setNotice(error.message); }
+    }));
+    return row;
+  }));
+  if (!items.length) list.append(node("p", "quiet", "Trash is empty."));
+  dialogOpen(trashDialog, list.querySelector("button") || trashDialog.querySelector("[data-close]"));
+}
+
+async function importFiles(files, keepFolders) {
+  if (!files.length) return;
+  const candidates = files.filter((file) => Vault.extension.test(file.name) && !file.webkitRelativePath?.split("/").slice(1, -1).some((part) => part.startsWith(".")));
+  setNotice("Importing Markdown…");
+  let added = 0;
+  let skipped = files.length - candidates.length;
+  let first;
+  for (const file of candidates) {
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error("File exceeds 5 MB.");
+      const body = await file.text();
+      const original = keepFolders && file.webkitRelativePath ? file.webkitRelativePath.split("/").slice(1).join("/") || file.name : file.name;
+      const path = Vault.uniquePath(state, Vault.pathFor(original));
+      checkPath(path);
+      const note = Vault.createNote(path, body);
+      state.notes.push(note);
+      first ||= note;
+      added += 1;
+    } catch { skipped += 1; }
+  }
+  if (first) {
+    filter = "";
+    openNote(first.id, { view: "read", persist: false });
+    save();
+  }
+  setNotice(`Imported ${added} ${added === 1 ? "note" : "notes"}${skipped ? ` · ${skipped} skipped` : ""}.`);
+}
+
+function exportVault() {
+  try { download(`typeset-vault-${Vault.dateKey()}.zip`, Vault.zip(state)); }
+  catch (error) { setNotice(error.message); }
+}
+
+function bind() {
+  get("new-note").addEventListener("click", () => newNote());
+  get("new-folder").addEventListener("click", newFolder);
+  get("daily").addEventListener("click", dailyNote);
+  get("all-notes").addEventListener("click", () => setFilter(""));
+  get("pinned").addEventListener("click", () => setFilter("pinned"));
+  get("open-search").addEventListener("click", () => openSearch());
+  get("search-query").addEventListener("input", drawSearch);
+  get("search-query").addEventListener("keydown", (event) => {
+    const first = get("search-results").querySelector("button");
+    if (first && event.key === "Enter") { event.preventDefault(); first.click(); }
+    if (first && event.key === "ArrowDown") { event.preventDefault(); first.focus(); }
+  });
+  get("search-results").addEventListener("keydown", (event) => {
+    if (!["ArrowDown", "ArrowUp"].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === "ArrowDown" ? event.target.nextElementSibling : event.target.previousElementSibling || get("search-query");
+    next?.focus();
+  });
+  get("toggle-files").addEventListener("click", () => setFiles(!document.body.classList.contains("files-open")));
+  get("toggle-details").addEventListener("click", () => { detailsOpen = !detailsOpen; syncDetails(); });
+  compact.addEventListener("change", () => setFiles(false));
+  wide.addEventListener("change", () => { detailsOpen = wide.matches; syncDetails(); });
+  get("read-mode").addEventListener("click", () => setMode("read"));
+  get("write-mode").addEventListener("click", () => setMode("write", true));
+  for (const close of document.querySelectorAll("[data-close]")) close.addEventListener("click", () => close.closest("dialog").close());
+  get("path-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    try { pathOperation(get("path-input").value); pathDialog.close(); if (mode === "write" && current) editor.focus(); }
+    catch (error) { get("path-error").textContent = error.message; }
+  });
+  get("open-vault").addEventListener("click", () => showOptions("Vault options", [
+    ["Import Markdown folder", () => get("import-folder").click()],
+    ["Import Markdown files", () => get("import-files").click()],
+    ["Export vault as ZIP", exportVault],
+    ["Open Trash", showTrash],
+  ]));
+  get("note-menu").addEventListener("click", () => {
+    const note = current;
+    if (!note) return;
+    showOptions(Vault.title(note.path), [
+      ["Rename or move", () => rename(note)],
+      [note.pinned ? "Unpin note" : "Pin note", () => { note.pinned = !note.pinned; drawFiles(); save(); }],
+      ["Download Markdown", () => download(note.path.split("/").at(-1), new Blob([note.body], { type: "text/markdown;charset=utf-8" }))],
+      ["Move to Trash", () => moveToTrash(note)],
+    ]);
+  });
+  for (const [id, folder] of [["import-files", false], ["import-folder", true]]) get(id).addEventListener("change", (event) => {
+    const files = [...event.target.files];
+    event.target.value = "";
+    void importFiles(files, folder);
+  });
+  window.addEventListener("dragover", (event) => {
+    if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+  });
+  window.addEventListener("drop", (event) => {
+    if (!event.dataTransfer?.files.length) return;
+    event.preventDefault();
+    void importFiles([...event.dataTransfer.files], false);
+  });
+  editor.addEventListener("input", () => {
+    if (!current) return;
+    current.body = editor.value;
+    current.updated = Date.now();
+    updateWordCount();
+    save();
+    clearTimeout(indexTimer);
+    indexTimer = setTimeout(() => { drawFiles(); if (mode === "write") drawContext(); }, 240);
+  });
+  rendered.addEventListener("click", (event) => {
+    const link = event.target.closest("a[data-link-note], a[data-new-link]");
+    if (!link) return;
+    event.preventDefault();
+    if (link.dataset.linkNote) openNote(link.dataset.linkNote, { view: "read", heading: link.dataset.linkHeading });
+    else newNote(link.dataset.newLink.replace(/^\/+/, ""));
+  });
+  document.addEventListener("keydown", (event) => {
+    const key = event.key.toLowerCase();
+    if ((event.ctrlKey || event.metaKey) && key === "k") { event.preventDefault(); openSearch(); }
+    if ((event.ctrlKey || event.metaKey) && key === "e" && current && !document.querySelector("dialog[open]")) { event.preventDefault(); setMode(mode === "read" ? "write" : "read", true); }
+    if ((event.ctrlKey || event.metaKey) && key === "s") { event.preventDefault(); save(); }
+    if (key === "escape" && !document.querySelector("dialog[open]")) setFiles(false);
+  });
+}
+
+async function start() {
+  storage = await Vault.store();
+  state = storage.state;
+  if (/Mac|iPhone|iPad/.test(navigator.platform || "")) get("search-shortcut").textContent = "⌘ K";
+  bind();
+  const active = Vault.activeNotes(state);
+  const selected = active.find((note) => note.id === state.selected) || active[0];
+  openNote(selected?.id, { persist: false });
+  if (storage.durable && !state.revision) save();
+  else if (storage.durable) setSaveStatus("Saved on this device");
+  else {
+    setSaveStatus("Session only · export to save", true);
+    setNotice("Browser storage is unavailable. Export to keep your notes.");
+  }
+}
+
+start().catch(() => { setSaveStatus("The vault could not open", true); setNotice("Reload the page to try again."); });
+
+</script>
+</body>
+</html>
