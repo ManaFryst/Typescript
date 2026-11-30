@@ -119,7 +119,13 @@ test("floating workspace and right controls open their panels", async ({ page })
 });
 
 test("frameless window controls call the correct native actions", async ({ page }) => {
-  await expect(page.locator(".topbar[data-tauri-drag-region]")).toBeVisible();
+  await expect(page.locator(".app-titlebar[data-tauri-drag-region]")).toBeVisible();
+  for (const menu of ["File", "Edit", "View", "Window", "Help"]) {
+    await expect(page.getByRole("button", { name: menu, exact: true })).toBeDisabled();
+  }
+  const closeBox = (await page.getByRole("button", { name: "Close window" }).boundingBox())!;
+  expect(closeBox.y).toBe(0);
+  expect(closeBox.x + closeBox.width).toBe(1280);
   await page.getByRole("button", { name: "Minimize window" }).click();
   await page.getByRole("button", { name: "Maximize window" }).click();
   await expect(page.getByRole("button", { name: "Restore window" })).toBeVisible();
@@ -177,6 +183,10 @@ test("phone drawers close from the scrim and Escape without overflow", async ({ 
     expect(await page.evaluate(() => {
       const topbar = document.querySelector(".topbar")!;
       return topbar.scrollWidth - topbar.clientWidth;
+    })).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => {
+      const titlebar = document.querySelector(".app-titlebar")!;
+      return titlebar.scrollWidth - titlebar.clientWidth;
     })).toBeLessThanOrEqual(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }

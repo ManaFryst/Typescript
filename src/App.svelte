@@ -20,6 +20,7 @@
   import Search from "./components/Search.svelte";
   import Modal from "./components/Modal.svelte";
   import Icon from "./components/Icon.svelte";
+  import TitleBar from "./components/TitleBar.svelte";
   const w = new Workspace();
   let dialog = $state(""),
     input = $state(""),
@@ -325,6 +326,7 @@
 
 <svelte:window onkeydown={keys} ondrop={drop} ondragover={e=>{if(e.dataTransfer?.types.includes("Files"))e.preventDefault();}} />
 <a class="skip" href="#note">Skip to note</a>
+<TitleBar />
 <Toolbar search={() => (dialog = "Find a note")} {today} {create} />
 <main class="layout" inert={w.busy}>
   <aside id="sidebar" class="sidebar" aria-label="Vault navigation">
