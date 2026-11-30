@@ -1,5 +1,6 @@
 <script lang="ts">
   import { theme } from "../lib/theme.svelte";
+  import Icon from "./Icon.svelte";
   let {
     search,
     today,
@@ -12,9 +13,9 @@
 </script>
 
 <header class="topbar">
-  <div class="brand"><span class="mark" aria-hidden="true">m</span><span class="wordmark">Typeset</span></div>
-  <button class="button search-button" onclick={search}>
-    <span class="icon icon-search"></span><span>Find a note</span><kbd>
+  <div class="brand"><span class="mark"><Icon name="book" size={17} /></span><span class="wordmark">Typeset</span></div>
+  <button class="button search-button" aria-label="Find a note" onclick={search}>
+    <Icon name="search" size={20} /><span class="search-label">Find a note...</span><kbd>
       {navigator.platform.includes("Mac") ? "⌘" : "Ctrl"} K
     </kbd>
   </button>
@@ -25,8 +26,10 @@
       title={theme.label}
       onclick={() => theme.cycle()}
     ><span class="icon icon-theme" aria-hidden="true"></span></button>
-    <button class="button daily-button" onclick={today}>
-      <span class="icon icon-calendar"></span>Today
-    </button><button class="button primary" onclick={create}>+ New note</button>
+    <button class="button daily-button" aria-label="Today" onclick={today}>
+      <Icon name="calendar" size={20} /><span class="action-label">Today</span>
+    </button><button class="button primary new-note-button" aria-label="New note" onclick={create}>
+      <Icon name="plus" size={18} /><span class="action-label">New note</span>
+    </button>
   </div>
 </header>

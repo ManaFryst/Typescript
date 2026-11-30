@@ -14,13 +14,14 @@ Run `npm run check`, `npm test` and `npm run build` for the frontend. Run `cargo
 ## Using the workspace
 - Write or read Markdown, switch with Ctrl/Cmd+E, save with Ctrl/Cmd+S and search with Ctrl/Cmd+K. Search supports multiple terms and #tags. Today opens the local calendar day's note.
 - Use the half-filled circle in the top bar to cycle through System, Light, and Dark. Typeset remembers an explicit choice on this device.
+- The vault and note panels float over a dotted workspace. The right edge controls open note details and backlinks; the vault footer opens options, refreshes the vault, and exports a ZIP.
 - Create nested folders and notes, pin notes and restore from Trash. A name collision during restore or import produces a numbered filename.
 - Follow wikilinks, aliases, heading links, relative Markdown links and backlinks. Renaming repairs affected wikilinks. Ordinary Markdown link text is preserved.
 - Open local PNG, JPEG, GIF and WebP attachments by clicking image references. Remote links open in the system browser. YAML tag lists and inline hashtags appear in the sidebar.
 - Vault options can copy Markdown from selected files or a folder. Vault ZIP exports include notes and visible empty folders. To back up attachments, settings and Trash too, copy the vault directory using your file manager.
 
 ## Architecture
-Svelte 5 components in `src/components` share the original CSS. A typed IPC client defines request payloads and results. The workspace controller serializes navigation and saves, debounces writes and retains the active unsaved draft in local WebView storage. Marked and DOMPurify load when Read mode needs them. The native textarea keeps system editing, input methods and spellchecking.
+Svelte 5 components in `src/components` use shared base styles plus the floating workspace styles in `src/scratchboard.css`. A typed IPC client defines request payloads and results. The workspace controller serializes navigation and saves, debounces writes and retains the active unsaved draft in local WebView storage. Marked and DOMPurify load when Read mode needs them. The native textarea keeps system editing, input methods and spellchecking.
 
 Rust owns the selected root and evaluates each relative path. Native dialogs select import, export and vault destinations. The webview receives no general filesystem or shell permissions. The native index stores lowercase searchable text and parsed metadata in per-vault SQLite cache files under app data. Scans process one body at a time and compare modification time and size to reuse metadata. The sidebar receives paths, links and tags, plus the active document on demand. A native watcher coalesces changes and the frontend refreshes through the same serialized command queue. Source Markdown can be opened independently of Typeset. Quit the app before removing a cache file to rebuild it.
 

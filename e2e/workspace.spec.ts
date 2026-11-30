@@ -42,6 +42,10 @@ test.beforeEach(async ({ page }) => {
               return Object.keys(notes).filter((p) =>
                 (p + notes[p]).toLowerCase().includes(r.query.toLowerCase()),
               );
+            case "export":
+              (window as Window & { __testExports?: number }).__testExports =
+                ((window as Window & { __testExports?: number }).__testExports || 0) + 1;
+              return null;
             default:
               throw Error("Unexpected operation " + r.op);
           }
@@ -69,26 +73,33 @@ test("navigate, write, save, search and reopen", async ({ page }) => {
   await page.getByRole("button", { name: /Meeting.*Drafts/ }).click();
   await expect(page.locator(".breadcrumb")).toHaveText("Drafts/Meeting.md");
 });
-test("matches the original desktop pane geometry and mobile drawer behavior", async ({
-  page,
-  context,
-  baseURL,
-}) => {
-  const reference = await context.newPage();
-  await reference.goto(baseURL + "/reference/markdown-viewer.html");
-  await expect(reference.locator("#note-title")).toHaveText("Start here");
-  for (const selector of [
-    ".topbar",
-    ".layout",
-    ".sidebar",
-    ".note",
-    ".context",
-  ]) {
-    const a = await page.locator(selector).boundingBox(),
-      b = await reference.locator(selector).boundingBox();
-    expect({ ...a, height: 0 }).toEqual({ ...b, height: 0 });
-    expect(Math.abs(a!.height - b!.height)).toBeLessThanOrEqual(2);
-  }
+test("floating workspace and right controls open their panels", async ({ page }) => {
+  await page.setViewportSize({ width: 1672, height: 914 });
+  const sidebar = (await page.locator(".sidebar").boundingBox())!;
+  const note = (await page.locator(".note").boundingBox())!;
+  const rail = (await page.locator(".details-rail").boundingBox())!;
+  expect(sidebar.x).toBeGreaterThan(10);
+  expect(note.x).toBeGreaterThan(sidebar.x + sidebar.width + 10);
+  expect(rail.x).toBeGreaterThan(note.x + note.width);
+  expect(Math.abs(sidebar.height - note.height)).toBeLessThanOrEqual(2);
+  await expect(page.locator(".context")).toBeHidden();
+  await page.getByRole("button", { name: "Open note details" }).click();
+  await expect(page.locator(".context")).toBeVisible();
+  await expect(page.locator(".details-rail")).toBeHidden();
+  await expect(page.locator(".context .context-header")).toContainText("Note details");
+  await page.getByRole("button", { name: "Close note details" }).click();
+  await page.getByRole("button", { name: "Show backlinks" }).click();
+  await expect(page.locator(".context")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".context")).toBeHidden();
+  await page.getByRole("button", { name: "Vault settings" }).click();
+  await expect(page.getByRole("dialog", { name: "Vault options" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "New folder" })).toBeVisible();
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Refresh vault" }).click();
+  await expect(page.locator(".note-status")).toContainText("Vault refreshed.");
+  await page.getByRole("button", { name: "Export vault as ZIP" }).click();
+  await expect.poll(() => page.evaluate(() => (window as Window & { __testExports?: number }).__testExports)).toBe(1);
   await page.setViewportSize({ width: 650, height: 760 });
   await expect(page.locator(".sidebar")).toBeHidden();
   await page.getByRole("button", { name: "Notes", exact: true }).click();
@@ -101,15 +112,15 @@ test("theme follows the system, cycles, and persists", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.reload();
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
-  await expect(page.locator(".note")).toHaveCSS("background-color", "rgb(18, 18, 18)");
+  await expect(page.locator(".note")).toHaveCSS("background-color", "rgb(25, 24, 29)");
   const toggle = page.locator(".theme-toggle");
   await expect(toggle).toHaveAccessibleName("Theme: System. Switch to Light");
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.locator(".note")).toHaveCSS("background-color", "rgb(250, 250, 250)");
+  await expect(page.locator(".note")).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator(".file-row[aria-current='page']")).toHaveCSS("color", "rgb(22, 22, 22)");
+  await expect(page.locator(".file-row[aria-current='page']")).toHaveCSS("color", "rgb(33, 23, 32)");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await toggle.click();
@@ -134,7 +145,7 @@ test("phone drawers close from the scrim and Escape without overflow", async ({ 
     await page.setViewportSize({ width, height: 800 });
     await expect(page.locator(".mark")).toBeVisible();
     const wordmark = (await page.locator(".wordmark").boundingBox())!;
-    if (width < 400) expect(wordmark.width).toBeLessThanOrEqual(1);
+    if (width < 640) expect(wordmark.width).toBeLessThanOrEqual(1);
     else expect(wordmark.width).toBeGreaterThan(30);
     expect(await page.evaluate(() => {
       const topbar = document.querySelector(".topbar")!;

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { theme } from "../src/lib/theme.svelte";
 
 function stubSystem(dark: boolean) {
   vi.stubGlobal("matchMedia", (query: string) => ({
@@ -10,14 +11,9 @@ function stubSystem(dark: boolean) {
   }));
 }
 
-async function fresh(dark = false) {
-  vi.resetModules();
-  stubSystem(dark);
-  const { theme } = await import("../src/lib/theme.svelte");
-  return theme;
-}
-
+let dispose = () => {};
 beforeEach(() => {
+  stubSystem(false);
   const values = new Map<string, string>();
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => values.get(key) ?? null,
@@ -27,10 +23,10 @@ beforeEach(() => {
   delete document.documentElement.dataset.theme;
   document.head.innerHTML = '<meta name="theme-color" content="#fafafa">';
 });
+afterEach(() => dispose());
 
-it("cycles system, light, dark and persists the choice", async () => {
-  const theme = await fresh();
-  theme.init();
+it("cycles system, light, dark and persists the choice", () => {
+  dispose = theme.init();
   expect(theme.choice).toBeNull();
   theme.cycle();
   expect([theme.choice, document.documentElement.dataset.theme, localStorage.getItem("typeset:theme")]).toEqual(["light", "light", "light"]);
@@ -40,22 +36,21 @@ it("cycles system, light, dark and persists the choice", async () => {
   expect([theme.choice, document.documentElement.dataset.theme, localStorage.getItem("typeset:theme")]).toEqual([null, undefined, null]);
 });
 
-it("follows the system when nothing is chosen", async () => {
-  const theme = await fresh(true);
-  theme.init();
+it("follows the system when nothing is chosen", () => {
+  stubSystem(true);
+  dispose = theme.init();
   expect(theme.dark).toBe(true);
   expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe("#121212");
   theme.set("light");
   expect(theme.dark).toBe(false);
 });
 
-it("restores a saved choice and ignores invalid values", async () => {
+it("restores a saved choice and ignores invalid values", () => {
   localStorage.setItem("typeset:theme", "dark");
-  let theme = await fresh();
-  theme.init();
+  dispose = theme.init();
   expect(theme.choice).toBe("dark");
   localStorage.setItem("typeset:theme", "neon");
-  theme = await fresh();
-  theme.init();
+  dispose();
+  dispose = theme.init();
   expect(theme.choice).toBeNull();
 });

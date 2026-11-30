@@ -1,5 +1,6 @@
 <script lang="ts">
   import { title } from "../lib/paths";
+  import Icon from "./Icon.svelte";
   interface Props {
     notes: string[];
     folders: string[];
@@ -46,7 +47,7 @@
       open
     >
       <summary class="folder-row">
-        <span class="icon icon-folder"></span>{child.name}
+        <span class="folder-chevron"><Icon name="chevron-right" size={15} /></span><Icon name="folder" size={18} />{child.name}
       </summary>
       <div class="folder-items">{@render rows(child)}</div>
     </details>{/each}
@@ -55,9 +56,9 @@
       aria-current={selected === p ? "page" : undefined}
       onclick={() => open(p)}
     >
-      <span class="icon icon-file"></span><span class="file-title">
+      <Icon name="file" size={18} /><span class="file-title">
         {title(p)}
-      </span>{#if pins.includes(p)}<span class="pin-mark"></span>{/if}
+      </span>{#if pins.includes(p)}<span class="pin-mark"><Icon name="bookmark" size={14} /></span>{/if}
     </button>{/each}
 {/snippet}
 {@render rows(tree)}

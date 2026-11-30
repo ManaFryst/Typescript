@@ -19,12 +19,13 @@
   import Editor from "./components/Editor.svelte";
   import Search from "./components/Search.svelte";
   import Modal from "./components/Modal.svelte";
+  import Icon from "./components/Icon.svelte";
   const w = new Workspace();
   let dialog = $state(""),
     input = $state(""),
     tag = $state(""),
     onlyPins = $state(false),
-    details = $state(matchMedia("(min-width:70rem)").matches),
+    details = $state(false),
     files = $state(false);
   let trash = $state<string[]>([]);
   let image = $state("");
@@ -54,6 +55,13 @@
   );
   let words = $derived(
     w.body.match(/[\p{L}\p{N}][\p{L}\p{N}'’_-]*/gu)?.length || 0,
+  );
+  let statusText = $derived(
+    w.notice ||
+      ((w.vault?.skipped || 0) > 0
+        ? w.vault?.skipped + " entries could not be indexed."
+        : "") ||
+      (w.status === "Saved on this device" ? "Saved" : w.status),
   );
   $effect(() => {
     const text = w.body;
@@ -85,7 +93,7 @@
       .catch((e) => (w.notice = String(e)));
     const stopTheme = theme.init();
     const wide=matchMedia("(min-width:70rem)");
-    const resize=()=>{details=wide.matches;files=false;};
+    const resize=()=>{details=false;files=false;};
     wide.addEventListener("change",resize);
     void w.start();
     return () => {
@@ -149,7 +157,7 @@
   }
   function jump(id: string) {
     document.getElementById(id)?.scrollIntoView({ block: "start" });
-    if (!matchMedia("(min-width:70rem)").matches) details = false;
+    if (!matchMedia("(min-width:84rem)").matches) details = false;
   }
   async function clicked(e: MouseEvent) {
     const a = (e.target as Element).closest("a");
@@ -227,7 +235,24 @@
   }
   function closePanels() {
     files = false;
-    if (!matchMedia("(min-width:70rem)").matches) details = false;
+    details = false;
+  }
+  function toggleDetails() {
+    details = !details;
+    if (details) files = false;
+  }
+  async function openBacklinks() {
+    details = true;
+    files = false;
+    await tick();
+    document.getElementById("backlinks-section")?.scrollIntoView({ block: "nearest" });
+  }
+  function refreshVault() {
+    if (!w.vault) return;
+    void w.action(async () => {
+      await w.refresh();
+      w.notice = "Vault refreshed.";
+    });
   }
   function keys(e: KeyboardEvent) {
     if (e.key === "Escape") {
@@ -246,6 +271,10 @@
   }
   async function option(name: string) {
     dialog = "";
+    if (name === "New folder") {
+      ask(name);
+      return;
+    }
     if (name === "Open vault folder") {
       await w.start(true);
       tag = "";
@@ -307,36 +336,32 @@
       <button
         class="icon-button"
         aria-label="Vault options"
+        title="Vault options"
         onclick={() => (dialog = "Vault options")}
       >
-        ···
+        <Icon name="dots" size={21} />
       </button>
     </div>
     <div class="file-actions">
       <button
-        class="button small"
+        class="button small filter-button"
+        aria-label="All notes"
         aria-pressed={!onlyPins && !tag}
         onclick={() => {
           onlyPins = false;
           tag = "";
         }}
       >
-        All notes
+        <Icon name="notes" size={17} />Notes
       </button><button
-        class="button small"
+        class="button small filter-button"
         aria-pressed={onlyPins}
         onclick={() => {
           onlyPins = !onlyPins;
           tag = "";
         }}
       >
-        Pinned
-      </button><button
-        class="icon-button"
-        aria-label="New folder"
-        onclick={() => ask("New folder")}
-      >
-        <span class="icon icon-folder-plus"></span>
+        <Icon name="bookmark" size={17} />Pinned
       </button>
     </div>
     <nav class="files" aria-label="Notes and folders">
@@ -363,8 +388,14 @@
             </button>{/each}
         </div>
       </div>{/if}
-    <footer class="vault-status">
-      <span class="save-dot"></span><span role="status">{w.status}</span>
+    <footer class="vault-status sidebar-footer">
+      <button class="icon-button" aria-label="Vault settings" title="Vault settings"
+        onclick={() => (dialog = "Vault options")}><Icon name="settings" size={21} /></button>
+      <button class="icon-button" aria-label="Refresh vault" title="Refresh vault"
+        onclick={refreshVault} disabled={!w.vault}><Icon name="refresh" size={21} /></button>
+      <button class="icon-button" aria-label="Export vault as ZIP" title="Export vault as ZIP"
+        onclick={() => void option("Export vault as ZIP")} disabled={!w.vault}><Icon name="cloud-export" size={21} /></button>
+      <span class="sr-only" role="status">{w.status}</span>
     </footer>
   </aside>
   <section class="note" id="note" tabindex="-1">
@@ -378,7 +409,7 @@
       >
         Notes
       </button>
-      <div class="breadcrumb">{w.path}</div>
+      <div class="breadcrumb">{#if w.path}<Icon name="file" size={18} />{/if}<span>{w.path}</span></div>
       {#if w.path}<div class="note-actions">
           <div class="mode-switch" role="group" aria-label="Note mode">
             {#each ["Read", "Write"] as m}<button
@@ -390,21 +421,20 @@
               </button>{/each}
           </div>
           <button
-            class="icon-button"
+            class="icon-button details-button"
             aria-label="Toggle note details"
             aria-expanded={details}
-            onclick={() => {
-              details = !details;
-              if (details) files = false;
-            }}
+            title="Toggle note details"
+            onclick={toggleDetails}
           >
-            <span class="icon icon-columns"></span>
+            <Icon name="panel" size={20} />
           </button><button
             class="icon-button"
             aria-label="Note options"
+            title="Note options"
             onclick={() => (dialog = "Note options")}
           >
-            ···
+            <Icon name="dots" size={21} />
           </button>
         </div>{/if}
     </header>
@@ -425,12 +455,10 @@
           </button>
         </div>{/if}
     </div>
-    <footer class="note-status">
+    <footer class="note-status" class:expanded={!!w.notice || w.conflict}>
       <span id="notice" role="status">
-        {w.notice ||
-          ((w.vault?.skipped || 0) > 0
-            ? w.vault?.skipped + " entries could not be indexed."
-            : "")}{#if w.conflict}<button
+        {#if w.status === "Saved on this device" && !w.notice && !w.conflict}<Icon name="check" size={16} />{/if}
+        {statusText}{#if w.conflict}<button
             class="button small secondary"
             onclick={() => w.recover()}
           >
@@ -443,6 +471,7 @@
     </footer>
   </section>
   <aside class="context" aria-label="Note details">
+    <header class="context-header"><h2>Note details</h2><button class="icon-button" aria-label="Close note details" title="Close note details" onclick={() => (details = false)}><Icon name="close" size={19} /></button></header>
     <section>
       <h2 class="eyebrow">Outline</h2>
       {#if w.write}<p class="quiet">
@@ -457,7 +486,7 @@
             No headings in this note.
           </p>{/each}{/if}
     </section>
-    <section>
+    <section id="backlinks-section">
       <h2 class="eyebrow">Backlinks</h2>
       {#each backlinks as n}<button
           class="backlink"
@@ -467,6 +496,10 @@
         </button>{:else}<p class="quiet">No notes link here yet.</p>{/each}
     </section>
   </aside>
+  {#if w.path}<div class="details-rail" role="group" aria-label="Note details controls">
+      <button class="icon-button" aria-label="Show backlinks" aria-expanded={details} title="Show backlinks" onclick={openBacklinks}><Icon name="layers" size={21} /></button>
+      <button class="icon-button" aria-label="Open note details" aria-expanded={details} title="Open note details" onclick={toggleDetails}><Icon name="chevron-left" size={20} /></button>
+    </div>{/if}
 </main>
 <div class="scrim" aria-hidden="true" onclick={closePanels}></div>
 {#if dialog}{#key dialog}<Modal title={dialog} close={() => (dialog = "")}>
@@ -477,7 +510,7 @@
       {:else if dialog === "Vault options" || dialog === "Note options"}<div
           class="option-list"
         >
-          {#each dialog === "Vault options" ? (w.vault ? ["Open vault folder", "Import Markdown files", "Import Markdown folder", "Export vault as ZIP", "Trash"] : ["Open vault folder"]) : [w.pins.includes(w.path) ? "Unpin note" : "Pin note", "Rename or move", "Export Markdown", "Move to Trash"] as item}<button
+          {#each dialog === "Vault options" ? (w.vault ? ["Open vault folder", "New folder", "Import Markdown files", "Import Markdown folder", "Export vault as ZIP", "Trash"] : ["Open vault folder"]) : [w.pins.includes(w.path) ? "Unpin note" : "Pin note", "Rename or move", "Export Markdown", "Move to Trash"] as item}<button
               class="option"
               onclick={() => option(item)}
             >
