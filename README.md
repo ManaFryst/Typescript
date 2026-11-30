@@ -13,7 +13,7 @@ Run `npm run check`, `npm test` and `npm run build` for the frontend. Run `cargo
 
 ## Using the workspace
 - Write or read Markdown, switch with Ctrl/Cmd+E, save with Ctrl/Cmd+S and search with Ctrl/Cmd+K. Search supports multiple terms and #tags. Today opens the local calendar day's note.
-- Use the sun or moon button in the top bar to switch between light and dark themes. Typeset remembers the theme on this device.
+- Use the half-filled circle in the top bar to cycle through System, Light, and Dark. Typeset remembers an explicit choice on this device.
 - Create nested folders and notes, pin notes and restore from Trash. A name collision during restore or import produces a numbered filename.
 - Follow wikilinks, aliases, heading links, relative Markdown links and backlinks. Renaming repairs affected wikilinks. Ordinary Markdown link text is preserved.
 - Open local PNG, JPEG, GIF and WebP attachments by clicking image references. Remote links open in the system browser. YAML tag lists and inline hashtags appear in the sidebar.

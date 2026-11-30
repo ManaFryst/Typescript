@@ -3,6 +3,7 @@
   import { listen } from "@tauri-apps/api/event";
   import { Workspace } from "./lib/workspace.svelte";
   import { command } from "./lib/api";
+  import { theme } from "./lib/theme.svelte";
   import {
     title,
     folder,
@@ -19,7 +20,6 @@
   import Search from "./components/Search.svelte";
   import Modal from "./components/Modal.svelte";
   const w = new Workspace();
-  let theme = $state<"light" | "dark">("light");
   let dialog = $state(""),
     input = $state(""),
     tag = $state(""),
@@ -74,23 +74,7 @@
     document.body.classList.toggle("details-open", details);
     document.body.classList.toggle("files-open", files);
   });
-  $effect(() => {
-    document.documentElement.dataset.theme = theme;
-  });
-  function toggleTheme() {
-    theme = theme === "light" ? "dark" : "light";
-    try {
-      localStorage.setItem("typeset:theme", theme);
-    } catch {
-      w.notice = "Theme preference could not be saved on this device.";
-    }
-  }
   onMount(() => {
-    try {
-      theme = localStorage.getItem("typeset:theme") === "dark" ? "dark" : "light";
-    } catch {
-      theme = "light";
-    }
     let off: undefined | (() => void);
     let gone = false;
     listen<string>("vault-changed", (e) => void w.external(e.payload))
@@ -99,6 +83,7 @@
         else off = fn;
       })
       .catch((e) => (w.notice = String(e)));
+    const stopTheme = theme.init();
     const wide=matchMedia("(min-width:70rem)");
     const resize=()=>{details=wide.matches;files=false;};
     wide.addEventListener("change",resize);
@@ -107,6 +92,7 @@
       gone = true;
       off?.();
       wide.removeEventListener("change",resize);
+      stopTheme();
     };
   });
   function ask(type: string, value = "") {
@@ -239,9 +225,13 @@
       w.notice=added+" notes imported.";
     });
   }
+  function closePanels() {
+    files = false;
+    if (!matchMedia("(min-width:70rem)").matches) details = false;
+  }
   function keys(e: KeyboardEvent) {
     if (e.key === "Escape") {
-      files = false;
+      closePanels();
       return;
     }
     if (!(e.ctrlKey || e.metaKey)) return;
@@ -306,7 +296,7 @@
 
 <svelte:window onkeydown={keys} ondrop={drop} ondragover={e=>{if(e.dataTransfer?.types.includes("Files"))e.preventDefault();}} />
 <a class="skip" href="#note">Skip to note</a>
-<Toolbar search={() => (dialog = "Find a note")} {today} {create} {theme} {toggleTheme} />
+<Toolbar search={() => (dialog = "Find a note")} {today} {create} />
 <main class="layout" inert={w.busy}>
   <aside id="sidebar" class="sidebar" aria-label="Vault navigation">
     <div class="vault-heading">
@@ -381,7 +371,10 @@
     <header class="note-bar">
       <button
         class="button small files-toggle"
-        onclick={() => (files = !files)}
+        onclick={() => {
+          files = !files;
+          if (files) details = false;
+        }}
       >
         Notes
       </button>
@@ -400,7 +393,10 @@
             class="icon-button"
             aria-label="Toggle note details"
             aria-expanded={details}
-            onclick={() => (details = !details)}
+            onclick={() => {
+              details = !details;
+              if (details) files = false;
+            }}
           >
             <span class="icon icon-columns"></span>
           </button><button
@@ -472,6 +468,7 @@
     </section>
   </aside>
 </main>
+<div class="scrim" aria-hidden="true" onclick={closePanels}></div>
 {#if dialog}{#key dialog}<Modal title={dialog} close={() => (dialog = "")}>
       {#if dialog === "Find a note" && w.vault}<Search
           id={w.vault.id}
