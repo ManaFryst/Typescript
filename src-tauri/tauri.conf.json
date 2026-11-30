@@ -1,6 +1,6 @@
 {
   "productName": "Typeset",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "identifier": "app.typeset.vault",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -17,6 +17,7 @@
         "height": 820,
         "minWidth": 420,
         "minHeight": 480,
+        "decorations": false,
         "dragDropEnabled": false
       }
     ],

@@ -101,7 +101,8 @@ body {
 #app { min-width: 0; }
 .topbar, .layout { width: 100%; max-width: none; }
 .topbar {
-  grid-template-columns: minmax(190px, 1fr) minmax(280px, 570px) minmax(300px, 1fr);
+  position: relative;
+  grid-template-columns: minmax(150px, 1fr) minmax(250px, 520px) auto 108px;
   gap: 18px;
   min-height: 72px;
   padding: 0 22px;
@@ -109,6 +110,32 @@ body {
   border-radius: 0;
   background: transparent;
 }
+.topbar [data-tauri-drag-region] { user-select: none; }
+.topbar .brand svg { pointer-events: none; }
+.window-drag-strip {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 5;
+  height: 18px;
+}
+.window-controls { display: flex; justify-content: flex-end; gap: 2px; app-region: no-drag; }
+.window-control {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+}
+.window-control:hover { background: var(--hover); }
+.window-control.close-control:hover { background: #bc3154; color: #fff; }
+.window-control svg { pointer-events: none; }
+.topbar button { app-region: no-drag; }
 .brand { gap: 16px; color: var(--ink); font-size: 1.13rem; font-weight: 650; letter-spacing: -.03em; }
 .mark { width: 40px; height: 40px; padding: 0; border-radius: 10px; background: var(--mark-bg); color: var(--mark-ink); box-shadow: 0 4px 14px #0002; }
 .mark svg { display: block; }
@@ -278,8 +305,11 @@ body.details-open .details-rail { display: none; }
   }
 }
 @media (max-width: 69.999rem) {
-  .topbar { grid-template-columns: auto minmax(180px, 1fr) auto; padding-inline: 6px; }
+  .topbar { grid-template-columns: auto minmax(180px, 1fr) auto auto; padding-inline: 6px; }
   .top-actions { gap: 8px; }
+  .top-actions .action-label { display: none; }
+  .top-actions .daily-button { width: 40px; min-width: 40px; padding-inline: 0; }
+  .top-actions .new-note-button { width: 42px; min-width: 42px; padding-inline: 0; }
   .layout { grid-template-columns: 230px minmax(0, 1fr) 48px; gap: 12px; }
   body.details-open .layout { grid-template-columns: 230px minmax(0, 1fr) 48px; }
   .note-document, .note-empty { width: calc(100% - 64px); }
@@ -287,6 +317,9 @@ body.details-open .details-rail { display: none; }
 @media (max-width: 47.999rem) {
   body { padding: 8px 8px 12px; }
   .topbar { display: flex; min-height: 58px; gap: 4px; padding: 0 2px; }
+  .window-drag-strip { height: 8px; }
+  .window-controls { margin-left: auto; gap: 0; }
+  .window-control { width: 32px; height: 34px; }
   .brand { gap: 8px; font-size: 1rem; }
   .mark { width: 32px; height: 32px; }
   .search-button { width: 42px; min-width: 42px; min-height: 42px; justify-content: center; padding: 0; }
@@ -327,6 +360,12 @@ body.details-open .details-rail { display: none; }
   .note-bar { justify-content: space-between; }
 }
 @media (max-width: 22.499rem) {
+  .topbar { gap: 2px; }
+  .window-control { width: 29px; }
+  .top-actions .theme-toggle, .top-actions .daily-button { width: 34px; min-width: 34px; }
+  .top-actions .new-note-button { min-width: 36px; width: 36px; }
+  .search-button { width: 36px; min-width: 36px; min-height: 36px; }
+  .mark { width: 30px; height: 30px; }
   .note-bar { padding-inline: 6px; }
   .note-bar .button.small { padding-inline: 7px; }
   .note-bar .icon-button { width: 34px; min-width: 34px; }

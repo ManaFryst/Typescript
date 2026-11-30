@@ -1,6 +1,7 @@
 <script lang="ts">
   import { theme } from "../lib/theme.svelte";
   import Icon from "./Icon.svelte";
+  import WindowControls from "./WindowControls.svelte";
   let {
     search,
     today,
@@ -12,8 +13,9 @@
   } = $props();
 </script>
 
-<header class="topbar">
-  <div class="brand"><span class="mark"><Icon name="book" size={17} /></span><span class="wordmark">Typeset</span></div>
+<header class="topbar" data-tauri-drag-region>
+  <div class="window-drag-strip" data-tauri-drag-region></div>
+  <div class="brand" data-tauri-drag-region><span class="mark" data-tauri-drag-region><Icon name="book" size={17} /></span><span class="wordmark" data-tauri-drag-region>Typeset</span></div>
   <button class="button search-button" aria-label="Find a note" onclick={search}>
     <Icon name="search" size={20} /><span class="search-label">Find a note...</span><kbd>
       {navigator.platform.includes("Mac") ? "⌘" : "Ctrl"} K
@@ -32,4 +34,5 @@
       <Icon name="plus" size={18} /><span class="action-label">New note</span>
     </button>
   </div>
+  <WindowControls />
 </header>

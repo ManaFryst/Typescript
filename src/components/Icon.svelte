@@ -3,7 +3,7 @@
     | "book" | "search" | "calendar" | "plus" | "file" | "folder"
     | "bookmark" | "panel" | "layers" | "chevron-left" | "chevron-right"
     | "settings" | "refresh" | "cloud-export" | "check" | "dots"
-    | "close" | "notes";
+    | "close" | "notes" | "window-minimize" | "window-maximize" | "window-restore";
   let { name, size = 18 }: { name: Name; size?: number } = $props();
 </script>
 
@@ -46,5 +46,11 @@
     <path d="M5 5 19 19M19 5 5 19"/>
   {:else if name === "notes"}
     <path d="M5 3h11l3 3v15H5zM16 3v4h3M8 11h8M8 15h8"/>
+  {:else if name === "window-minimize"}
+    <path d="M5 17h14"/>
+  {:else if name === "window-maximize"}
+    <rect x="5" y="5" width="14" height="14" rx="1"/>
+  {:else if name === "window-restore"}
+    <path d="M8 8h11v11H8zM5 16V5h11"/>
   {/if}
 </svg>

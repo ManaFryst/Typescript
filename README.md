@@ -15,6 +15,7 @@ Run `npm run check`, `npm test` and `npm run build` for the frontend. Run `cargo
 - Write or read Markdown, switch with Ctrl/Cmd+E, save with Ctrl/Cmd+S and search with Ctrl/Cmd+K. Search supports multiple terms and #tags. Today opens the local calendar day's note.
 - Use the half-filled circle in the top bar to cycle through System, Light, and Dark. Typeset remembers an explicit choice on this device.
 - The vault and note panels float over a dotted workspace. The right edge controls open note details and backlinks; the vault footer opens options, refreshes the vault, and exports a ZIP.
+- The app window has no system title bar. Drag the Typeset header to move it, and use its three rightmost buttons to minimize, maximize or restore, and close.
 - Create nested folders and notes, pin notes and restore from Trash. A name collision during restore or import produces a numbered filename.
 - Follow wikilinks, aliases, heading links, relative Markdown links and backlinks. Renaming repairs affected wikilinks. Ordinary Markdown link text is preserved.
 - Open local PNG, JPEG, GIF and WebP attachments by clicking image references. Remote links open in the system browser. YAML tag lists and inline hashtags appear in the sidebar.

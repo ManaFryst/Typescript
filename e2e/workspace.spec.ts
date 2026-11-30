@@ -1,12 +1,16 @@
 import { test, expect } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
+    let maximized = false;
     const notes: Record<string, string> = {
       "Start here.md": "## Outline\n\n[[Projects/Field notes|Field notes]]",
       "Projects/Field notes.md": "## Observations\n\n[[Start here]]",
     };
     Object.assign(window, {
+      isTauri: true,
+      __testWindowCalls: [] as string[],
       __TAURI_INTERNALS__: {
+        metadata: { currentWindow: { label: "main" } },
         transformCallback: () => 1,
         invoke: async (
           cmd: string,
@@ -28,6 +32,12 @@ test.beforeEach(async ({ page }) => {
           });
           if (cmd === "open_vault") return snapshot();
           if (cmd.startsWith("plugin:event")) return 1;
+          if (cmd.startsWith("plugin:window|")) {
+            (window as Window & { __testWindowCalls: string[] }).__testWindowCalls.push(cmd);
+            if (cmd === "plugin:window|toggle_maximize") maximized = !maximized;
+            if (cmd === "plugin:window|is_maximized") return maximized;
+            return null;
+          }
           const r = args.request!;
           switch (r.op) {
             case "read":
@@ -106,6 +116,23 @@ test("floating workspace and right controls open their panels", async ({ page })
   await expect(page.locator(".sidebar")).toBeVisible();
   await page.locator(".file-row").filter({ hasText: "Field notes" }).click();
   await expect(page.locator(".sidebar")).toBeHidden();
+});
+
+test("frameless window controls call the correct native actions", async ({ page }) => {
+  await expect(page.locator(".topbar[data-tauri-drag-region]")).toBeVisible();
+  await page.getByRole("button", { name: "Minimize window" }).click();
+  await page.getByRole("button", { name: "Maximize window" }).click();
+  await expect(page.getByRole("button", { name: "Restore window" })).toBeVisible();
+  await page.getByRole("button", { name: "Restore window" }).click();
+  await page.getByRole("button", { name: "Close window" }).click();
+  await expect.poll(() => page.evaluate(() =>
+    (window as Window & { __testWindowCalls: string[] }).__testWindowCalls.filter((call) => call !== "plugin:window|is_maximized")
+  )).toEqual([
+    "plugin:window|minimize",
+    "plugin:window|toggle_maximize",
+    "plugin:window|toggle_maximize",
+    "plugin:window|close",
+  ]);
 });
 
 test("theme follows the system, cycles, and persists", async ({ page }) => {
