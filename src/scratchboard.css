@@ -113,28 +113,23 @@ body {
   align-items: center;
   height: 32px;
   padding-left: 12px;
-  border-bottom: 1px solid var(--titlebar-border);
-  background: var(--titlebar-bg);
+  background: transparent;
   color: var(--ink);
   font: 12px/1 system-ui, sans-serif;
   user-select: none;
 }
 .app-titlebar [data-tauri-drag-region] { app-region: drag; }
-.titlebar-identity { display: flex; flex: none; align-items: center; gap: 8px; height: 100%; }
-.titlebar-app-icon { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 3px; background: var(--mark-bg); color: var(--mark-ink); }
-.titlebar-app-icon svg { pointer-events: none; }
-.titlebar-name { font-weight: 600; }
-.titlebar-menus { display: flex; flex: none; align-items: center; gap: 2px; height: 100%; margin-left: 18px; }
+.titlebar-menus { display: flex; flex: none; align-items: center; gap: 2px; height: 28px; padding: 0 3px; border: 1px solid var(--panel-border); border-radius: 9px; background: var(--titlebar-bg); }
 .titlebar-menu { height: 26px; padding: 0 8px; border: 0; border-radius: 5px; background: transparent; color: var(--ink); font: inherit; }
 .titlebar-menu:disabled { color: var(--ink); opacity: .88; cursor: default; }
 .titlebar-drag-fill { flex: 1; align-self: stretch; min-width: 8px; }
 .app-titlebar button { app-region: no-drag; }
-.window-controls { display: flex; flex: none; align-self: stretch; margin-left: auto; app-region: no-drag; }
+.window-controls { display: flex; flex: none; align-self: center; margin-left: auto; overflow: hidden; border: 1px solid var(--panel-border); border-radius: 9px; background: var(--titlebar-bg); app-region: no-drag; }
 .window-control {
   display: grid;
   place-items: center;
   width: 46px;
-  height: 31px;
+  height: 26px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -372,8 +367,7 @@ body.details-open .details-rail { display: none; }
   body.details-open .context { inset: 0 0 0 auto; width: min(340px, 88vw); border-radius: 22px 0 0 22px; }
 }
 @media (max-width: 39.999rem) {
-  .titlebar-name, .titlebar-menu:nth-child(n+4) { display: none; }
-  .titlebar-menus { margin-left: 8px; }
+  .titlebar-menu:nth-child(n+4) { display: none; }
   .brand .wordmark { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .breadcrumb { display: none; }
   .note-bar { justify-content: space-between; }
