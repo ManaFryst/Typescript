@@ -123,9 +123,13 @@ test("frameless window controls call the correct native actions", async ({ page 
   for (const menu of ["File", "Edit", "View", "Window", "Help"]) {
     await expect(page.getByRole("button", { name: menu, exact: true })).toBeDisabled();
   }
-  const closeBox = (await page.getByRole("button", { name: "Close window" }).boundingBox())!;
-  expect(closeBox.y).toBeLessThan(5);
-  expect(closeBox.x + closeBox.width).toBeGreaterThanOrEqual(1279);
+  const menus = (await page.locator(".titlebar-menus").boundingBox())!;
+  const controls = (await page.locator(".window-controls").boundingBox())!;
+  expect(menus.x).toBe(8);
+  expect(menus.y).toBe(8);
+  expect(1280 - controls.x - controls.width).toBe(8);
+  expect(controls.y).toBe(menus.y);
+  expect(controls.height).toBe(menus.height);
   await page.getByRole("button", { name: "Minimize window" }).click();
   await page.getByRole("button", { name: "Maximize window" }).click();
   await expect(page.getByRole("button", { name: "Restore window" })).toBeVisible();

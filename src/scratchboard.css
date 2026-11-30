@@ -98,7 +98,7 @@
 
 body {
   overflow: hidden;
-  padding: 32px 20px 32px;
+  padding: 50px 20px 32px;
   background-color: var(--board);
   background-image: radial-gradient(circle, var(--board-dot) .8px, transparent 1px);
   background-position: 0 0;
@@ -111,20 +111,20 @@ body {
   z-index: 30;
   display: flex;
   align-items: center;
-  height: 32px;
-  padding-left: 12px;
+  height: 50px;
+  padding: 8px;
   background: transparent;
   color: var(--ink);
   font: 12px/1 system-ui, sans-serif;
   user-select: none;
 }
 .app-titlebar [data-tauri-drag-region] { app-region: drag; }
-.titlebar-menus { display: flex; flex: none; align-items: center; gap: 2px; height: 28px; padding: 0 3px; border: 1px solid var(--panel-border); border-radius: 9px; background: var(--titlebar-bg); }
+.titlebar-menus, .window-controls { display: flex; flex: none; align-items: center; gap: 2px; height: 34px; padding: 3px; border: 1px solid var(--panel-border); border-radius: 9px; background: var(--titlebar-bg); }
 .titlebar-menu { height: 26px; padding: 0 8px; border: 0; border-radius: 5px; background: transparent; color: var(--ink); font: inherit; }
 .titlebar-menu:disabled { color: var(--ink); opacity: .88; cursor: default; }
 .titlebar-drag-fill { flex: 1; align-self: stretch; min-width: 8px; }
 .app-titlebar button { app-region: no-drag; }
-.window-controls { display: flex; flex: none; align-self: center; margin-left: auto; overflow: hidden; border: 1px solid var(--panel-border); border-radius: 9px; background: var(--titlebar-bg); app-region: no-drag; }
+.window-controls { margin-left: auto; overflow: hidden; app-region: no-drag; }
 .window-control {
   display: grid;
   place-items: center;
@@ -132,7 +132,7 @@ body {
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: 5px;
   background: transparent;
   color: var(--ink);
 }
@@ -329,7 +329,7 @@ body.details-open .details-rail { display: none; }
   .note-document, .note-empty { width: calc(100% - 64px); }
 }
 @media (max-width: 47.999rem) {
-  body { padding: 32px 8px 12px; }
+  body { padding: 50px 8px 12px; }
   .topbar { display: flex; min-height: 58px; gap: 4px; padding: 0 2px; }
   .topbar .top-actions { margin-left: auto; }
   .brand { gap: 8px; font-size: 1rem; }
