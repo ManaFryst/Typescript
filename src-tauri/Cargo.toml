@@ -1,6 +1,6 @@
 [package]
 name = "typeset"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "A local Markdown workspace"
 authors = ["Typeset contributors"]
@@ -25,3 +25,4 @@ base64 = "0.22"
 anyhow = "1"
 serde_yaml = "0.9"
 urlencoding = "2"
+

@@ -3,7 +3,15 @@
     search,
     today,
     create,
-  }: { search: () => void; today: () => void; create: () => void } = $props();
+    theme,
+    toggleTheme,
+  }: {
+    search: () => void;
+    today: () => void;
+    create: () => void;
+    theme: "light" | "dark";
+    toggleTheme: () => void;
+  } = $props();
 </script>
 
 <header class="topbar">
@@ -14,6 +22,13 @@
     </kbd>
   </button>
   <div class="top-actions">
+    <button
+      class="icon-button theme-toggle"
+      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      aria-pressed={theme === "dark"}
+      title={theme === "dark" ? "Light mode" : "Dark mode"}
+      onclick={toggleTheme}
+    ><span aria-hidden="true">{theme === "dark" ? "☀" : "◐"}</span></button>
     <button class="button daily-button" onclick={today}>
       <span class="icon icon-calendar"></span>Today
     </button><button class="button primary" onclick={create}>+ New note</button>

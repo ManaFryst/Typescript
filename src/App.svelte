@@ -19,6 +19,7 @@
   import Search from "./components/Search.svelte";
   import Modal from "./components/Modal.svelte";
   const w = new Workspace();
+  let theme = $state<"light" | "dark">("light");
   let dialog = $state(""),
     input = $state(""),
     tag = $state(""),
@@ -73,7 +74,23 @@
     document.body.classList.toggle("details-open", details);
     document.body.classList.toggle("files-open", files);
   });
+  $effect(() => {
+    document.documentElement.dataset.theme = theme;
+  });
+  function toggleTheme() {
+    theme = theme === "light" ? "dark" : "light";
+    try {
+      localStorage.setItem("typeset:theme", theme);
+    } catch {
+      w.notice = "Theme preference could not be saved on this device.";
+    }
+  }
   onMount(() => {
+    try {
+      theme = localStorage.getItem("typeset:theme") === "dark" ? "dark" : "light";
+    } catch {
+      theme = "light";
+    }
     let off: undefined | (() => void);
     let gone = false;
     listen<string>("vault-changed", (e) => void w.external(e.payload))
@@ -289,7 +306,7 @@
 
 <svelte:window onkeydown={keys} ondrop={drop} ondragover={e=>{if(e.dataTransfer?.types.includes("Files"))e.preventDefault();}} />
 <a class="skip" href="#note">Skip to note</a>
-<Toolbar search={() => (dialog = "Find a note")} {today} {create} />
+<Toolbar search={() => (dialog = "Find a note")} {today} {create} {theme} {toggleTheme} />
 <main class="layout" inert={w.busy}>
   <aside id="sidebar" class="sidebar" aria-label="Vault navigation">
     <div class="vault-heading">

@@ -95,3 +95,14 @@ test("matches the original desktop pane geometry and mobile drawer behavior", as
   await page.locator(".file-row").filter({ hasText: "Field notes" }).click();
   await expect(page.locator(".sidebar")).toBeHidden();
 });
+
+test("dark mode recolors the workspace and persists across reloads", async ({ page }) => {
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator(".note")).toHaveCSS("background-color", "rgb(31, 30, 32)");
+  await expect(page.locator(".file-row[aria-current='page']")).toHaveCSS("color", "rgb(22, 22, 22)");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await expect(page.locator(".note")).toHaveCSS("background-color", "rgb(250, 250, 250)");
+});
