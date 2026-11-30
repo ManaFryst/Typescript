@@ -105,7 +105,7 @@ test("floating workspace and right controls open their panels", async ({ page })
   await page.getByRole("button", { name: "Vault settings" }).click();
   await expect(page.getByRole("dialog", { name: "Vault options" })).toBeVisible();
   await expect(page.getByRole("button", { name: "New folder" })).toBeVisible();
-  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.getByRole("button", { name: "Refresh vault" }).click();
   await expect(page.locator(".note-status")).toContainText("Vault refreshed.");
   await page.getByRole("button", { name: "Export vault as ZIP" }).click();
